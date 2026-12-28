@@ -1,0 +1,25 @@
+namespace hello
+
+fn greet() -> str {
+    "hello from hello\n"
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError } {
+    let ts = std.sys.Clock.now()
+    std.sys.Stdio.write_out(greet())?
+    std.sys.Stdio.write_out("clock: $ts\n")?
+    provide { Greeter.Live } {
+        welcome("Scala dev")?
+    }
+}
+
+test "greets" {
+    assert greet() == "hello from hello\n"
+}
+
+test "main_ok" {
+    provide { std.sys.Stdio.Capture, std.sys.Clock.Fixed } {
+        main()?
+        assert std.sys.Stdio.Capture.stdout_text()? == "hello from hello\nclock: 0\nGood night, Scala dev!\n"
+    }
+}

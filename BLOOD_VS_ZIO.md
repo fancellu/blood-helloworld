@@ -60,7 +60,7 @@ Blood also has more verification tools than ZIO Test:
 * **Refinement types** (`type Percent = u64 where self <= 100`) are part of the language, but can trap at runtime.
 * **Contracts** (`requires` / `ensures`) are checked while the program runs. They are not proofs.
 
-*More in the guide: [Concurrency](GUIDE/6-concurrency.md), [Testing](GUIDE/7-testing.md).*
+*More in the guide: [Concurrency](GUIDE/6-concurrency.md), [Testing](GUIDE/7-testing.md), [Advanced testing](GUIDE/8-testing-advanced.md).*
 
 ### 4. Incremental Compilation & Ecosystem Trade-Offs
 

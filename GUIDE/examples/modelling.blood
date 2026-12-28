@@ -1,0 +1,68 @@
+namespace guide.modelling
+
+/// How far one task has got with adding 1 to a shared count.
+@derive(Copy, Eq, Ord, Hash)
+pub enum Progress { Start, HasRead { seen: u64 }, Done }
+
+@derive(Copy, Eq, Ord, Hash)
+pub struct State { count: u64, a: Progress, b: Progress }
+
+/// Which task moves next.
+@derive(Copy, Eq, Ord, Hash)
+pub enum Turn { A, B }
+
+/// Two tasks add 1 to the same count, in one step or in two.
+@derive(Copy)
+pub struct AddTwice { atomic: bool }
+
+/// One step by one task: the new count, and how far that task has got.
+priv fn advance(count: u64, task: Progress, atomic: bool) -> Option<(u64, Progress)> {
+    match task {
+        .Start => if atomic { .Some((count + 1, .Done)) } else { .Some((count, .HasRead { seen: count })) },
+        .HasRead { seen } => .Some((seen + 1, .Done)),
+        .Done => .None,
+    }
+}
+
+impl verify.Named<Turn> for AddTwice {
+    fn action_name(_m: Self, turn: Turn) -> str { if turn == .A { "A" } else { "B" } }
+}
+
+impl verify.Model<State, Turn> for AddTwice {
+    fn init(_m: Self, mut out: Vec<State>) { out.push(State { count: 0, a: .Start, b: .Start }) }
+
+    fn actions(_m: Self, s: State, mut out: Vec<Turn>) {
+        if s.a != .Done { out.push(.A) }
+        if s.b != .Done { out.push(.B) }
+    }
+
+    fn step(m: Self, s: State, turn: Turn) -> Option<State> {
+        match turn {
+            .A => {
+                let (count, a) = advance(s.count, s.a, m.atomic)?
+                .Some(State { count, a, b: s.b })
+            },
+            .B => {
+                let (count, b) = advance(s.count, s.b, m.atomic)?
+                .Some(State { count, a: s.a, b })
+            },
+        }
+    }
+
+    fn check(_m: Self, s: State, mut broken: Vec<verify.FailureId>) {
+        if s.a == .Done && s.b == .Done && s.count != 2 {
+            broken.push(verify.FailureId.invariant("add twice", .Custom("lost update")))
+        }
+    }
+}
+
+test "adding in one step never loses an update" {
+    let model = verify.spec<AddTwice, State, Turn>(AddTwice { atomic: true })
+    assert model.try_explore(.{ name: "one step" }).verdict is .Proved { .. }
+}
+
+test "reading and then writing can lose one" {
+    let model = verify.spec<AddTwice, State, Turn>(AddTwice { atomic: false })
+    let verdict = model.try_explore(.{ name: "two steps" }).verdict
+    assert verdict is .Violated { witness: .Trace { steps, .. }, .. } && steps == [.A, .B, .A, .B]
+}

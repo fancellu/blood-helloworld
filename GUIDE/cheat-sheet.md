@@ -23,6 +23,8 @@
 | `timeoutFail` | `with_timeout(d) { ... }` | [6](6-concurrency.md) |
 | `TestConsole` | `Stdio.Capture` | [7](7-testing.md) |
 | `TestClock` | `Clock.Test` for reading the time, `Tasks.Deterministic` for sleeps and timeouts in tasks | [7](7-testing.md#testing-time) |
+| `check(gen) { x => ... }` | `test "name" (seed: u64, mut t: std.Tape) { ... }` | [8](8-testing-advanced.md#property-tests) |
+| `Gen[Any, A]` | A function that takes `mut t: std.Tape`, or `std.Draw` for a type | [8](8-testing-advanced.md#writing-your-own-generator) |
 
 ## No direct equivalent
 

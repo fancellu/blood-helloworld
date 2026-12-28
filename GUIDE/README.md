@@ -12,14 +12,15 @@ The one-sentence version: Blood keeps the `R` and `E` of `ZIO[R, E, A]` in its f
 | [4. Errors and traps](4-errors.md) | The `E` channel, and defects |
 | [5. Services and layers](5-layers.md) | The `R` channel and `ZLayer` |
 | [6. Concurrency](6-concurrency.md) | Fibers, `race`, timeouts and interruption |
-| [7. Testing](7-testing.md) | ZIO Test |
+| [7. Testing](7-testing.md) | ZIO Test, `TestClock` and `TestConsole` |
+| [8. Advanced testing](8-testing-advanced.md) | `check` and `Gen`, then model checking |
 | [Cheat sheet](cheat-sheet.md) | ZIO to Blood, and what's missing |
 
 Read chapter 2 early even though it's the least like ZIO. Ownership turns up in every chapter after it.
 
 ## The code is real
 
-The examples come from files that compile and pass their tests, with Blood 0.0.25 and ZIO 2.1.28:
+The examples come from files that compile and pass their tests, with Blood 0.0.25 and ZIO 2.1.28. The first time you run them, each side downloads the packages it needs.
 
 | | Files | Run them |
 |---|---|---|

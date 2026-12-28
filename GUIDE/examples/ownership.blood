@@ -8,7 +8,7 @@ pub fn count(basket: Basket) -> u64 { basket.items.len() }
 /// Changes it: the caller has to write `mut`.
 pub fn add(mut basket: Basket, item: str) { basket.items.push(item.clone()) }
 
-/// Takes it: the caller has to write `move` and can't use it afterwards.
+/// Takes it: the caller can't use it afterwards.
 pub fn checkout(move basket: Basket) -> Vec<str> {
     let Basket { items } = move basket
     items

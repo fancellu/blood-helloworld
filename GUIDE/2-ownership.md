@@ -12,14 +12,14 @@ pub fn count(basket: Basket) -> u64 { basket.items.len() }
 /// Changes it: the caller has to write `mut`.
 pub fn add(mut basket: Basket, item: str) { basket.items.push(item.clone()) }
 
-/// Takes it: the caller has to write `move` and can't use it afterwards.
+/// Takes it: the caller can't use it afterwards.
 pub fn checkout(move basket: Basket) -> Vec<str> {
     let Basket { items } = move basket
     items
 }
 ```
 
-The call says which one it is, so you can see at a glance what might change:
+For arguments, you have to write `mut` in the call, so you can see at a glance what might change:
 
 ```rust
 // Blood
@@ -30,10 +30,16 @@ assert count(basket) == 2
 let items = checkout(move basket)
 ```
 
-Using `basket` after that last line doesn't compile:
+Write `move` too, as a habit. Blood usually lets you leave it out, but `checkout(basket)` still takes the basket away from you, and the call no longer shows it.
+
+**Method calls are the main exception.** The value before the dot can change without a `mut`. `v.push(1)` and `v.sort()` both change `v`, and so can methods you write yourself. To know for sure, look at the method's signature. Its first parameter is the value before the dot, and `mut` there means the method can change it.
+
+The other exception is types made for sharing, such as `Atomic` and `Mutex`. Like a `Ref`, they can change through an ordinary argument.
+
+In the example above, using `basket` after the last line doesn't compile:
 
 ```text
-use_after_move: use of moved value `b` (moved at expr 6)
+use_after_move: use of moved value `basket` (moved at expr 17)
 ```
 
 Why does `add` call `item.clone()`? It only borrowed `item`, and the basket needs to own what it stores. Copies are always written out, so you can see what they cost.

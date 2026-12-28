@@ -60,7 +60,7 @@ As in Scala, `if` and `match` are expressions, and a function returns its last e
 
 ## Three habits to drop
 
-- **Assuming immutability.** `let`, `Vec` and `Map` are all mutable. Blood controls change through [ownership](2-ownership.md) instead: a function can't modify what you pass it unless you write `mut` in the call.
+- **Assuming immutability.** `let`, `Vec` and `Map` are all mutable. Blood controls change through [ownership](2-ownership.md) instead: a function can't modify an argument unless you write `mut` in the call. The exception is the value before the dot: `names.sort()` changes `names` without a `mut` in the call.
 - **Reaching for `fold` or recursion.** A loop with a local variable is normal here. Blood doesn't guarantee tail calls, so deep recursion can overflow the stack.
 - **Trusting a conversion.** `to_u64()` on a negative number wraps instead of failing. Ordinary `+`, `-` and `*` do the opposite: they stop the program on overflow, where Scala's `Int` silently wraps.
 

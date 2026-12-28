@@ -36,8 +36,8 @@ def within(limit: Duration): IO[Timeout.type, Int] =
 | `a.raceFirst(b)`: first to finish, even if it fails | `race { a()?, b()? }` |
 | `a.race(b)`: first to succeed | `race_ok { a()?, b()? }` |
 | `a.timeoutFail(e)(d)` | `with_timeout(d) { a()? }`, which fails with `Timeout` |
-| `a.fork`, `fiber.join` | `let t = fork { a()? }`, then `t.join()?`, inside `scope { ... }`. Use `t.join_ok()` if the task can't fail. |
-| `ZIO.foreachPar(xs)(f)` | `std.tasks.par_map(xs) { x => f(x) }`, if `f` can't fail. If it can, use `std.tasks.all_n`, whose closure returns a `Result`. |
+| `a.fork`, `fiber.join` | `let t = fork { a()? }`, then `t.join()?`, inside `scope { ... }`. Use `t.join_ok()` if the task can't fail. A forked task can have only [one error type](4-errors.md#a-list-of-errors-isnt-a-type). |
+| `ZIO.foreachPar(xs)(f)` | `std.tasks.par_map(xs) { x => f(x) }`, if `f` can't fail. If it can, use `std.tasks.all_n`, whose closure returns a `Result`. Services used inside must be [`shareable`](5-layers.md#a-layer-with-state). |
 | `Ref`, `Queue` | `std.sync.Atomic` or `Mutex`, `std.sync.Channel` |
 
 **Mind the names:** Blood's `race` is ZIO's `raceFirst`. In the example above it makes no difference, because neither side fails.

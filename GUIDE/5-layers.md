@@ -28,6 +28,19 @@ val counter: ULayer[Ids] = ZLayer:
 
 The `let` lines run when the layer is provided, like the effect inside a `ZLayer`. A layer can also use `defer` to clean up, like `ZLayer.scoped`.
 
+The count is an `Atomic` because a layer's methods can only read its `let` values. A plain `u64` there couldn't be changed.
+
+**To use a service in parallel tasks, declare it `shareable`:**
+
+```rust
+// Blood
+pub shareable service Ids {
+    fn next() -> u64
+}
+```
+
+Without that word, calling `Ids.next()` inside `par_map` doesn't compile. The standard services, such as `Clock` and `Stdio`, are all shareable. ZIO has no such rule, so it's up to you to make a service safe to share.
+
 ## Middleware
 
 A layer that needs its own service wraps it:
@@ -61,7 +74,7 @@ val even: URLayer[Ids, Ids] = ZLayer.fromFunction: (inner: Ids) =>
 for ab <- (ticket("a") <*> ticket("b")).provideLayer(Ids.counter >>> Ids.even)
 ```
 
-Blood sorts out dependencies between different services for you, as ZIO's `provide` does. Several wrappers around the *same* service apply from left to right, so in `provide { S.Live, S.Auth, S.Log }` a call reaches `S.Log` first.
+Both languages sort out dependencies between *different* services for you. Wrapping the *same* service is where they part. ZIO's `provide(Ids.counter, Ids.even)` stops with "Ambiguous layers", which is why the ZIO version uses `>>>`. Blood applies wrappers from left to right, so in `provide { S.Live, S.Auth, S.Log }` a call reaches `S.Log` first.
 
 If the service has many methods, end the wrapper with `..` to pass the rest through. `FiveHoursBehind` in [greeter.blood](../greeter.blood) does this.
 

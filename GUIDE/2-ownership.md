@@ -46,6 +46,29 @@ Why does `add` call `item.clone()`? It only borrowed `item`, and the basket need
 
 Some reads copy too. `v.get(i)`, `map.get(k)` and `v.filter(...)` clone what they return. To look without copying, use `v[i]` or `get_view`.
 
+## One writer or many readers
+
+This rule causes most of the compile errors you'll see at first: while something is looking at a value, nothing can change it. And in Blood, `let first = items[0]` doesn't copy the item, it only looks at it. So does `let b = a`.
+
+```rust
+// Blood
+let items: Vec<str> = ["tea"]
+let first = items[0].clone()
+items.push("milk")
+assert first == "tea" && items.len() == 2
+```
+
+Take out the `.clone()` and it doesn't compile, because `first` is still looking at `items` when `push` changes it:
+
+```text
+live_view: cannot mutate or move `items` while view `first` borrows it
+```
+
+Often you don't need the clone. Finish with `first` before you change `items`, and the problem goes away.
+
+- **`.clone()` copies everything.** Scala's `List` and `Map` share their structure, so keeping an old version is cheap. Cloning a `Vec` or `Map` in Blood copies every element.
+- **`@derive(Copy)` types copy themselves.** Numbers and small structs of plain data can use it. Anything holding a `str` or a `Vec` can't.
+
 ## Cleaning up: `defer` instead of `acquireRelease`
 
 ```rust
@@ -97,6 +120,6 @@ linear_not_consumed: linear value `file` must be consumed before scope exit
 hint: consume `file` on every exit path (e.g. `close(move file)` or return it)
 ```
 
-Tasks are linear too, so you can't fork one and forget it.
+Tasks are linear too, so you can't fork one and forget it. So are `Mutex`, `Channel` and `Shared`: each has to be finished with, for example with `Mutex.into_inner` or `Channel.release`. `Atomic` isn't linear, so it's the easiest replacement for a simple `Ref`.
 
 Next: [Effects](3-effects.md). Blood's own card: `blood guide ownership`. Full code: [ownership.blood](examples/ownership.blood), [ResourcesSpec.scala](../zio/src/test/scala/helloworld/guide/ResourcesSpec.scala).

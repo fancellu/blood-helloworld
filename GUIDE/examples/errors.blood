@@ -10,12 +10,9 @@ pub enum ConfigError {
 pub struct Refused { port: u64 }
 
 pub fn read_port(settings: Map<str, str>) -> u64 fails { ConfigError } {
-    let .Some(text) = settings.lookup("port") else { fail .Missing { key: "port" } }
-    try {
-        std.num.parse_u64(text)?
-    } catch {
-        std.Malformed { .. } => fail .BadPort { value: text.clone() },
-        std.Overflow {} => fail .BadPort { value: text.clone() },
+    let .Some(text) = settings.get_view("port") else { fail .Missing { key: "port" } }
+    std.num.parse_u64(text) catch {
+        std.Malformed { .. } | std.Overflow {} => fail .BadPort { value: text.to_owned() },
     }
 }
 

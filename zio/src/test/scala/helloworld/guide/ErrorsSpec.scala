@@ -12,7 +12,7 @@ case class Refused(port: Long)
 def readPort(settings: Map[String, String]): IO[ConfigError, Long] =
   for
     text <- ZIO.fromOption(settings.get("port")).orElseFail(ConfigError.Missing("port"))
-    port <- ZIO.fromOption(text.toLongOption).orElseFail(ConfigError.BadPort(text))
+    port <- ZIO.fromOption(text.toLongOption.filter(_ >= 0)).orElseFail(ConfigError.BadPort(text))
   yield port
 
 def connect(port: Long): IO[Refused, String] =

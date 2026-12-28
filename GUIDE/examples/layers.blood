@@ -1,6 +1,6 @@
 namespace guide.layers
 
-pub service Ids {
+pub shareable service Ids {
     fn next() -> u64
 }
 
@@ -26,6 +26,13 @@ test "a layer can hold state" {
     }
     provide { Ids.Counter } {
         assert ticket("c") == "c-1"
+    }
+}
+
+test "a shareable service works in parallel tasks" {
+    provide { Ids.Counter, std.tasks.PoolTasks } {
+        let tickets = std.tasks.par_map(["a", "b", "c"]) { name => ticket(name) }
+        assert tickets.len() == 3 && ticket("d") == "d-4"
     }
 }
 

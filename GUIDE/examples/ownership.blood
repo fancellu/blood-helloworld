@@ -46,6 +46,13 @@ test "borrow, mut and move" {
     assert items.len() == 2 && items[0] == "tea"
 }
 
+test "clone before changing the original" {
+    let items: Vec<str> = ["tea"]
+    let first = items[0].clone()
+    items.push("milk")
+    assert first == "tea" && items.len() == 2
+}
+
 test "defer runs on success and on failure" {
     provide { std.sys.Stdio.Capture } {
         use_connection(false)?

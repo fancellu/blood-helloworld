@@ -10,7 +10,7 @@ pub fn flaky(attempt: u64) -> str fails { Flaky } {
 }
 
 /// Runs `action` up to `attempts` times and returns its first success.
-pub fn retry<T, E>(attempts: u64, action: () -> Result<T, E>) -> Result<T, E> {
+pub fn retry<T, E>(attempts: u64, action: () -> Result<T, E>) -> Result<T, E> requires attempts >= 1 {
     for _ in 1..attempts {
         let result = action()
         if result.is_ok() { return result }

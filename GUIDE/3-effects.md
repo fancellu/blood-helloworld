@@ -58,7 +58,7 @@ ZIO can add `.retryN(2)` to any effect, because the effect hasn't run yet. In Bl
 ```rust
 // Blood
 /// Runs `action` up to `attempts` times and returns its first success.
-pub fn retry<T, E>(attempts: u64, action: () -> Result<T, E>) -> Result<T, E> {
+pub fn retry<T, E>(attempts: u64, action: () -> Result<T, E>) -> Result<T, E> requires attempts >= 1 {
     for _ in 1..attempts {
         let result = action()
         if result.is_ok() { return result }
@@ -79,6 +79,8 @@ let answer = retry(3) {
 // ZIO
 answer <- calls.updateAndGet(_ + 1).flatMap(flaky).retryN(2)
 ```
+
+`requires` is a rule the caller has to keep. Breaking it is a [trap](4-errors.md#traps-are-not-defects), not a failure.
 
 For real retries, use Blood's `schedule` package, which has backoff, jitter and cron: `blood pkg add schedule --caps Clock`. The flag approves its use of the clock.
 

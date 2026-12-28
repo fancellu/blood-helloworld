@@ -5,13 +5,13 @@
 | ZIO | Blood | Chapter |
 |---|---|---|
 | `ZIO[R, E, A]` | `-> A needs { R } fails { E }` | [3](3-effects.md) |
-| `UIO[A]` | `-> A` | [3](3-effects.md) |
+| `UIO[A]` | `-> A needs { ... }`, because Blood lists the clock and console too. Plain `-> A` is closer to an ordinary Scala function. | [3](3-effects.md) |
 | `flatMap`, `for` | One line after another, with `?` | [3](3-effects.md) |
 | `ZIO.foreach` | `for x in xs { ... }` | [3](3-effects.md) |
 | `retry(Schedule...)` | `schedule.retry`, from the `schedule` package | [3](3-effects.md) |
 | `ZIO.fail(e)` | `fail e` | [4](4-errors.md) |
 | `orElseSucceed(x)` | `?? x` | [4](4-errors.md) |
-| `either` | `try f()` | [4](4-errors.md) |
+| `either` | `try f()`, if `f` has only one error type | [4](4-errors.md#a-list-of-errors-isnt-a-type) |
 | `catchAll` | `try { ... } catch { ... }` | [4](4-errors.md) |
 | `trait` + `ZIO.serviceWithZIO` | `service`, called directly: `Greeter.greet(name)` | [5](5-layers.md) |
 | `ZLayer` | `layer` | [5](5-layers.md) |
@@ -22,7 +22,7 @@
 | `race` | `race_ok { ... }` | [6](6-concurrency.md) |
 | `timeoutFail` | `with_timeout(d) { ... }` | [6](6-concurrency.md) |
 | `TestConsole` | `Stdio.Capture` | [7](7-testing.md) |
-| `TestClock` | `Clock.Test` for reading the time, `Tasks.Deterministic` with `SimClock` for sleeps and timeouts | [7](7-testing.md#testing-time) |
+| `TestClock` | `Clock.Test` for reading the time, `Tasks.Deterministic` for sleeps and timeouts in tasks | [7](7-testing.md#testing-time) |
 
 ## No direct equivalent
 
@@ -48,6 +48,7 @@ We looked for these in the 0.0.25 standard library and didn't find them.
 | `missing_provider` | A layer you provided needs another layer. |
 | `unhandled_failure` | You forgot a `?`, or an error type is missing from `fails`. |
 | `non_exhaustive_match` | A `match` or `catch` misses a case. |
+| `live_view` | You changed something while a view was still looking at it. Finish with the view first, or `.clone()`. |
 | `use_after_move` | You gave the value away. Borrow it, or `.clone()` it first. |
 | `linear_not_consumed` | Something needs closing or joining. |
 | `unsupported closure` | You stored a closure that captures something. |

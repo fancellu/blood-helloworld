@@ -1,6 +1,6 @@
 # 4. Errors and traps
 
-`fails { ... }` is the `E` channel. It lists every type of failure, like a Scala 3 union.
+`fails { ... }` is the `E` channel. It lists every type of failure, and reads like a Scala 3 union. It [isn't quite one](#a-list-of-errors-isnt-a-type), though.
 
 ```rust
 // Blood
@@ -56,8 +56,17 @@ non_exhaustive_match: this `catch` does not cover every case of `x.Down`
 
 - **`fail` stops the function.** You don't need to return anything after it.
 - **Errors are structs or enums.** `fails { str }` isn't allowed.
-- **`try f()` gives a `Result` only if there's exactly one error type.** With two or more, use `catch`, or accept an `Option` and lose the error.
 - **`e => ...` can only print `e` when one error type is left.** If several are left, all you can do with `e` is fail with it again. Give each type its own arm.
+
+## A list of errors isn't a type
+
+In Scala, `ConfigError | Refused` is a type, so it fits anywhere an `E` does. In Blood, `{ ConfigError, Refused }` is only a list in a signature. `Result<T, E>` and `Task<T, E>` have room for exactly one error type, so a function with two or more doesn't fit:
+
+- **`try f()`** won't give you a `Result`. You can accept an `Option`, but that loses the error.
+- **`fork { f()? }`** doesn't compile: "fork body may raise at most one error type".
+- **`retry` from [chapter 3](3-effects.md#combinators-take-closures)** can't take it either, because it wants a `Result`.
+
+The way out is one enum that covers both. Use `catch` to turn each error into a case of it. Plain `?`, `all` and `race` don't have this limit.
 
 ## Traps are not defects
 

@@ -50,6 +50,7 @@ def totalVolume(cups: List[Cup]): Int =
 | `Some(x)`, `None` | `.Some(x)`, `.None` | The leading dot means "a case of the expected type". |
 | `s"hi $name"` | `"hi $name"` | Every string interpolates. Use `${...}` for anything longer than a name. |
 | `xs.filter(x => x > 3)` | `xs.filter { x => x > 3 }` | |
+| `xs.map(_ + 1)` | `xs.map { x => x + 1 }` | There's no `_` shorthand for lambdas. `_` still works for things you ignore: `_ => 0` in a `match`, `.Some(_)`, `for _ in 0..3`. |
 | `opt match { case Some(v) => ... }` | `if opt is .Some(v) { ... }` | For a single case. `match` works too, and must be exhaustive. |
 | `x.toLong` | `x.to_i64()` | |
 | `derives Eq` | `@derive(Eq)` | |

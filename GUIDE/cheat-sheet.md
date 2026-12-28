@@ -25,6 +25,8 @@
 | `TestClock` | `Clock.Test` for reading the time, `Tasks.Deterministic` for sleeps and timeouts in tasks | [7](7-testing.md#testing-time) |
 | `check(gen) { x => ... }` | `test "name" (seed: u64, mut t: std.Tape) { ... }` | [8](8-testing-advanced.md#property-tests) |
 | `Gen[Any, A]` | A function that takes `mut t: std.Tape`, or `std.Draw` for a type | [8](8-testing-advanced.md#writing-your-own-generator) |
+| `derives JsonCodec` | `@derive(std.Json)` | [9](9-deriving.md) |
+| `Mirror`, `inline`, macros | `@deriver` and `quote { ... }` | [9](9-deriving.md#writing-your-own) |
 
 ## No direct equivalent
 

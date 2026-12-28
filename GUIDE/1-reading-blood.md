@@ -54,7 +54,7 @@ def totalVolume(cups: List[Cup]): Int =
 | `xs.map(_ + 1)` | `xs.map { x => x + 1 }` | There's no `_` shorthand for lambdas. `_` still works for things you ignore: `_ => 0` in a `match`, `.Some(_)`, `for _ in 0..3`. |
 | `opt match { case Some(v) => ... }` | `if opt is .Some(v) { ... }` | For a single case. `match` works too, and must be exhaustive. |
 | `x.toLong` | `x.to_i64()` | |
-| `derives Eq` | `@derive(Eq)` | `Copy` in the example above means the value is copied freely, like an `Int`. See [chapter 2](2-ownership.md#one-writer-or-many-readers). |
+| `derives Eq` | `@derive(Eq)` | `Copy` in the example above means the value is copied freely, like an `Int`. See [chapter 2](2-ownership.md#one-writer-or-many-readers). You can also [write your own](9-deriving.md). |
 | `List`, `Map` | `Vec`, `Map` | Both are mutable in Blood. |
 
 As in Scala, `if` and `match` are expressions, and a function returns its last expression.

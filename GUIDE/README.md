@@ -14,6 +14,7 @@ The one-sentence version: Blood keeps the `R` and `E` of `ZIO[R, E, A]` in its f
 | [6. Concurrency](6-concurrency.md) | Fibers, `race`, timeouts and interruption |
 | [7. Testing](7-testing.md) | ZIO Test, `TestClock` and `TestConsole` |
 | [8. Advanced testing](8-testing-advanced.md) | `check` and `Gen`, then model checking |
+| [9. Deriving code](9-deriving.md) | `derives`, `Mirror` and macros |
 | [Cheat sheet](cheat-sheet.md) | ZIO to Blood, and what's missing |
 
 Read chapter 2 early even though it's the least like ZIO. Ownership turns up in every chapter after it.

@@ -241,4 +241,4 @@ It finds this every time, with no luck involved.
 
 It's worth the effort for things like locks, retries, caches and message protocols, where the design is small but the order of events is hard to think through.
 
-Next: the [cheat sheet](cheat-sheet.md). Blood's own card: `blood guide testing`. Full code: [testing.blood](examples/testing.blood), [modelling.blood](examples/modelling.blood), [TestingSpec.scala](../zio/src/test/scala/helloworld/guide/TestingSpec.scala).
+Next: [Deriving code](9-deriving.md). Blood's own card: `blood guide testing`. Full code: [testing.blood](examples/testing.blood), [modelling.blood](examples/modelling.blood), [TestingSpec.scala](../zio/src/test/scala/helloworld/guide/TestingSpec.scala).

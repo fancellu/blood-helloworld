@@ -1,0 +1,54 @@
+namespace guide.deriving
+
+/// Lists the names of the fields that differ.
+@deriver(derive_diff)
+pub trait Diff {
+    fn changed(old: Self, new: Self) -> Vec<str>
+}
+
+/// Adds `name` to the list, unless the field stayed the same.
+priv fn note(move names: Vec<str>, name: str, same: bool) -> Vec<str> {
+    if !same { names.push(name.clone()) }
+    names
+}
+
+/// Runs at compile time, and returns the body of `changed`.
+priv fn derive_diff(s: std.meta.Schema) -> std.meta.DerivePlan {
+    let .Struct { fields, .. } = std.meta.def_info(s, s.target).shape else {
+        return .Refuse { field: "", reason: "Diff only works on a struct" }
+    }
+    let b = std.meta.builder(s)
+    let old = std.meta.param(mut b, 0)
+    let new = std.meta.param(mut b, 1)
+
+    let body = quote { Vec.new<str>() }
+    for field in fields {
+        let name = field.name
+        body = quote { note($body, $name, $old.$(name) == $new.$(name)) }
+    }
+    std.meta.emit_one(b, "changed", .Default, body)
+}
+
+@derive(Diff)
+pub struct Profile { name: str, email: str, age: u8 }
+
+test "changed names the fields that differ" {
+    let old = Profile { name: "Ada", email: "ada@old.com", age: 36 }
+    let new = Profile { name: "Ada", email: "ada@new.com", age: 37 }
+    assert Diff.changed(old, new) == ["email", "age"]
+    assert Diff.changed(old, old).is_empty()
+}
+
+@derive(std.Json, Eq, Show)
+pub struct Planet {
+    name: str
+    @std.Json(rename: "moon_count")
+    moons: u64
+}
+
+test "JSON there and back" {
+    let mars = Planet { name: "Mars", moons: 2 }
+    let text = std.json.encode(mars)
+    assert text == r#"{"name":"Mars","moon_count":2}"#
+    assert std.json.decode<Planet>(text)? == mars
+}

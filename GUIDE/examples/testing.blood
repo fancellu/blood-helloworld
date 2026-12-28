@@ -6,3 +6,43 @@ test "all rows fit on the pages" (seed: u64, mut t: std.Tape) {
     let rows = t.pick(1000)
     assert pages(rows) * 25 >= rows
 }
+
+const LETTERS: str = "abcdefghijklmnopqrstuvwxyz"
+
+pub fn letter(mut t: std.Tape) -> str {
+    let i = t.pick(LETTERS.len())
+    LETTERS[i..i + 1].clone()
+}
+
+/// A lowercase word of 1 to `max` letters.
+pub fn word(mut t: std.Tape, max: u64) -> str {
+    let first = letter(mut t)
+    let rest = t.vec(max - 1) { mut t => letter(mut t) }
+    let others = std.text.join(rest, "")
+    "$first$others"
+}
+
+@derive(Show)
+pub struct Email { text: str }
+
+impl std.Draw for Email {
+    fn draw(mut tape: std.Tape) -> Email {
+        let name = word(mut tape, 8)
+        let site = word(mut tape, 8)
+        Email { text: "$name@$site.com" }
+    }
+}
+
+@derive(std.Draw, Show)
+pub struct User { email: Email, age: u8 }
+
+test "a word has 1 to 8 letters" (seed: u64, mut t: std.Tape) {
+    let text = word(mut t, 8)
+    assert text.len() >= 1 && text.len() <= 8
+}
+
+test "every user has a proper email" (seed: u64, mut t: std.Tape) {
+    let user: User = t.draw()
+    let parts = user.email.text.split("@")
+    assert parts.len() == 2 && !parts[0].is_empty()
+}

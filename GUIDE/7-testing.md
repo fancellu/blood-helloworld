@@ -88,6 +88,78 @@ Test failed after 1 iteration with input: 1
 Original input before shrinking was: 28
 ```
 
+### Writing your own generator
+
+Blood has no `Gen` type. **A generator is just a function that takes a tape and returns a value.** For text there's `t.ascii(20)` and `t.utf8(20)`, but you'll often want something more specific:
+
+```rust
+// Blood
+const LETTERS: str = "abcdefghijklmnopqrstuvwxyz"
+
+pub fn letter(mut t: std.Tape) -> str {
+    let i = t.pick(LETTERS.len())
+    LETTERS[i..i + 1].clone()
+}
+
+/// A lowercase word of 1 to `max` letters.
+pub fn word(mut t: std.Tape, max: u64) -> str {
+    let first = letter(mut t)
+    let rest = t.vec(max - 1) { mut t => letter(mut t) }
+    let others = std.text.join(rest, "")
+    "$first$others"
+}
+```
+
+```scala
+// ZIO
+/** A lowercase word of 1 to `max` letters. */
+def word(max: Int): Gen[Any, String] =
+  Gen.stringBounded(1, max)(Gen.char('a', 'z'))
+```
+
+To build bigger generators, ZIO combines `Gen`s with `for`. Blood just calls the functions. If you put that code in a `std.Draw` for your type, `t.draw()` can use it, and so can any type that derives `std.Draw`:
+
+```rust
+// Blood
+impl std.Draw for Email {
+    fn draw(mut tape: std.Tape) -> Email {
+        let name = word(mut tape, 8)
+        let site = word(mut tape, 8)
+        Email { text: "$name@$site.com" }
+    }
+}
+
+@derive(std.Draw, Show)
+pub struct User { email: Email, age: u8 }
+```
+
+```scala
+// ZIO
+val email: Gen[Any, Email] =
+  for
+    name <- word(8)
+    site <- word(8)
+  yield Email(s"$name@$site.com")
+```
+
+In the test, the type tells Blood what to generate:
+
+```rust
+// Blood
+test "every user has a proper email" (seed: u64, mut t: std.Tape) {
+    let user: User = t.draw()
+    let parts = user.email.text.split("@")
+    assert parts.len() == 2 && !parts[0].is_empty()
+}
+```
+
+**Two tips for good shrinking:**
+
+- **Use `t.vec` for lists and text, not your own loop.** It marks where each item starts, so Blood can remove whole items. We tried a test that fails on any word containing a `q`. This `word` shrank to `aq`. A version with its own loop got stuck at 16 letters.
+- **Put the simplest choice first.** Shrinking heads towards 0, which is why `LETTERS` starts with `a`.
+
+To skip an input you don't want, call `t.reject()` and then `return`. Generating only good inputs is better, though, because each skipped one is a wasted try.
+
 ### Finding a rule to test
 
 The hard part is thinking of a rule that isn't just the same code again. These usually work:

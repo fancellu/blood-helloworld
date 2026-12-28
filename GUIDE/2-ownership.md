@@ -48,7 +48,7 @@ Some reads copy too. `v.get(i)`, `map.get(k)` and `v.filter(...)` clone what the
 
 ## One writer or many readers
 
-This rule causes most of the compile errors you'll see at first: while something is looking at a value, nothing can change it. And in Blood, `let first = items[0]` doesn't copy the item, it only looks at it. So does `let b = a`.
+This rule causes most of the compile errors you'll see at first: while something is looking at a value, nothing can change it. And in Blood, `let first = items[0]` doesn't copy the item, it only looks at it.
 
 ```rust
 // Blood
@@ -65,6 +65,22 @@ live_view: cannot mutate or move `items` while view `first` borrows it
 ```
 
 Often you don't need the clone. Finish with `first` before you change `items`, and the problem goes away.
+
+**What about `let b = a`?** It never makes a second list. What it does depends on how you use `b`:
+
+```rust
+// Blood
+let a: Vec<u64> = [1, 2]
+let b = a
+assert a.len() == 2 && b.len() == 2
+
+let c: Vec<u64> = [1, 2]
+let d = c
+d.push(3)
+assert d.len() == 3
+```
+
+If you only read `b`, it's a view, and you can keep using `a` too. If you change `d`, it takes the list over. Using `c` after that is a `use_after_move` error. For two separate lists, write `a.clone()`.
 
 - **`.clone()` copies everything.** Scala's `List` and `Map` share their structure, so keeping an old version is cheap. Cloning a `Vec` or `Map` in Blood copies every element.
 - **`@derive(Copy)` types copy themselves.** Numbers and small structs of plain data can use it. Anything holding a `str` or a `Vec` can't.

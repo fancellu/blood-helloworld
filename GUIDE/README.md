@@ -26,4 +26,8 @@ The examples come from files that compile and pass their tests, with Blood 0.0.2
 | Blood | [examples/](examples/) | `cd GUIDE/examples`, then `blood test` |
 | ZIO | [zio/…/guide/](../zio/src/test/scala/helloworld/guide/) | `cd zio`, then `sbt test` |
 
+## Where to go next
+
+[The Blood Book](https://blood-lang-book.netlify.app/) is an unofficial guide to the whole language, with lots of personality and over a thousand examples you can run in the browser. It goes much further than this one, into [shared state](https://blood-lang-book.netlify.app/systems/shared-state/), [model checking](https://blood-lang-book.netlify.app/prove/models/) and [writing your own derives](https://blood-lang-book.netlify.app/types/metaprogramming/).
+
 Blood is pre-alpha and changes often, so expect some of this to go out of date. For the official word on any topic, run `blood guide list`, then `blood guide <topic>`.

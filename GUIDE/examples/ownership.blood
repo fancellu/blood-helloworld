@@ -53,6 +53,17 @@ test "clone before changing the original" {
     assert first == "tea" && items.len() == 2
 }
 
+test "a second name for the same list" {
+    let a: Vec<u64> = [1, 2]
+    let b = a
+    assert a.len() == 2 && b.len() == 2
+
+    let c: Vec<u64> = [1, 2]
+    let d = c
+    d.push(3)
+    assert d.len() == 3
+}
+
 test "defer runs on success and on failure" {
     provide { std.sys.Stdio.Capture } {
         use_connection(false)?

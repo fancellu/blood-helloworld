@@ -27,6 +27,11 @@ test "volumes add up" {
     assert total_volume(cups) == 650
 }
 
+test "a comprehension is like for and yield" {
+    let xs: Vec<u64> = [1, 2, 3, 4]
+    assert [x * 10 for x in xs if x > 2] == [30u64, 40]
+}
+
 test "strings and options" {
     let cup = Cup.Custom { ml: 400 }
     assert "holds ${cup.volume()} ml" == "holds 400 ml"

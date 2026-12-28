@@ -1,4 +1,4 @@
-namespace hello
+namespace blood_helloworld
 
 /// The interface. In ZIO: `trait Greeter { def greet(name: String): UIO[String] }`.
 pub service Greeter {

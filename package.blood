@@ -1,5 +1,5 @@
 Package {
-    name: "hello"
+    name: "blood_helloworld"
     version: "0.1.0"
-    entry: "hello.main"
+    entry: "blood_helloworld.main"
 }

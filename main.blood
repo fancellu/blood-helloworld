@@ -1,4 +1,4 @@
-namespace hello
+namespace blood_helloworld
 
 fn greet() -> str {
     "hello from hello\n"

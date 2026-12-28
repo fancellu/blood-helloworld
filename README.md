@@ -1,4 +1,4 @@
-# hello
+# blood-helloworld
 
 Me playing around with [Blood](https://github.com/anomalyco/blood), coming from Scala FP. Not a real project.
 
@@ -25,7 +25,7 @@ blood run
 blood build --opt z --lto full -o hello.exe
 ```
 
-`blood build` is already a release build; `--dev` gives a quick unoptimized one. Sizes for this hello world:
+`blood build` is already a release build; `--dev` gives a quick unoptimized one. Sizes for the starter hello world:
 
 | Options | Size |
 |---|---|

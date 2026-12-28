@@ -1,0 +1,63 @@
+namespace guide.errors
+
+@derive(Eq, Show)
+pub enum ConfigError {
+    Missing { key: str }
+    BadPort { value: str }
+}
+
+@derive(Copy, Eq, Show)
+pub struct Refused { port: u64 }
+
+pub fn read_port(settings: Map<str, str>) -> u64 fails { ConfigError } {
+    let .Some(text) = settings.lookup("port") else { fail .Missing { key: "port" } }
+    try {
+        std.num.parse_u64(text)?
+    } catch {
+        std.Malformed { .. } => fail .BadPort { value: text.clone() },
+        std.Overflow {} => fail .BadPort { value: text.clone() },
+    }
+}
+
+pub fn connect(port: u64) -> str fails { Refused } {
+    if port < 1024 { fail Refused { port } }
+    "connected to $port"
+}
+
+/// Two kinds of failure, so the row lists both.
+pub fn start(settings: Map<str, str>) -> str fails { ConfigError, Refused } {
+    connect(read_port(settings)?)?
+}
+
+/// Handles everything, so there is no `fails`.
+pub fn describe(settings: Map<str, str>) -> str {
+    try {
+        start(settings)?
+    } catch {
+        ConfigError.Missing { key } => "set $key first",
+        ConfigError.BadPort { value } => "$value is not a port",
+        Refused { port } => "port $port is reserved",
+    }
+}
+
+priv fn with_port(value: str) -> Map<str, str> {
+    let settings: Map<str, str> = Map.new()
+    settings.insert("port", value.clone())
+    settings
+}
+
+test "each failure is handled" {
+    assert describe(Map.new()) == "set port first"
+    assert describe(with_port("http")) == "http is not a port"
+    assert describe(with_port("80")) == "port 80 is reserved"
+    assert describe(with_port("8080")) == "connected to 8080"
+}
+
+test "?? gives a default" {
+    assert (read_port(Map.new()) ?? 8080) == 8080
+}
+
+test "try without catch gives a Result" {
+    let result = try connect(80)
+    assert result is .Err(e) && e.port == 80
+}

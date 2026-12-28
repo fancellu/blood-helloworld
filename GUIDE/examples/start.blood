@@ -1,0 +1,40 @@
+namespace guide.start
+
+@derive(Copy, Eq, Show)
+pub enum Cup {
+    Small
+    Custom { ml: u64 }
+}
+
+/// The first parameter is a `Cup`, so this is a method: `cup.volume()`.
+pub fn Cup.volume(cup: Cup) -> u64 {
+    match cup {
+        .Small => 250,
+        .Custom { ml } => ml,
+    }
+}
+
+pub fn total_volume(cups: Vec<Cup>) -> u64 {
+    let total: u64 = 0
+    for cup in cups {
+        total += cup.volume()
+    }
+    total
+}
+
+test "volumes add up" {
+    let cups: Vec<Cup> = [.Small, .Custom { ml: 400 }]
+    assert total_volume(cups) == 650
+}
+
+test "strings and options" {
+    let cup = Cup.Custom { ml: 400 }
+    assert "holds ${cup.volume()} ml" == "holds 400 ml"
+
+    let sizes: Vec<u64> = [250, 400]
+    let big = sizes.filter { ml => ml > 300 }
+    assert big.len() == 1
+    if big.get_view(0) is .Some(ml) {
+        assert ml == 400
+    }
+}

@@ -1,0 +1,37 @@
+namespace guide.layers
+
+pub service Ids {
+    fn next() -> u64
+}
+
+/// Keeps its own state. Every `provide` starts a new count.
+pub layer Ids.Counter: Ids {
+    let count: std.sync.Atomic<u64> = std.sync.Atomic.new(0)
+    fn next() -> u64 { count.fetch_add(1, .SeqCst) + 1 }
+}
+
+/// Middleware: wraps whichever `Ids` is already there.
+pub layer Ids.Even: Ids needs { Ids } {
+    fn next() -> u64 { Ids.next() * 2 }
+}
+
+pub fn ticket(name: str) -> str needs { Ids } {
+    "$name-${Ids.next()}"
+}
+
+test "a layer can hold state" {
+    provide { Ids.Counter } {
+        assert ticket("a") == "a-1"
+        assert ticket("b") == "b-2"
+    }
+    provide { Ids.Counter } {
+        assert ticket("c") == "c-1"
+    }
+}
+
+test "a layer can wrap another" {
+    provide { Ids.Counter, Ids.Even } {
+        assert ticket("a") == "a-2"
+        assert ticket("b") == "b-4"
+    }
+}

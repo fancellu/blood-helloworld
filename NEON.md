@@ -14,7 +14,7 @@ While **ZIO** has to encode capabilities, typed errors, and structured concurren
 | **Control Flow** | Monadic (`for`-comprehensions, `flatMap`, combinators) | Direct style (`?`, `??`, exhaustive `try { ... }`) |
 | **Memory & Resources** | JVM Garbage Collector + runtime `Scope` (`acquireRelease`) | Compile-time ownership (no GC, no `'a` lifetimes) + linear types |
 | **Concurrency** | Lightweight JVM fibers (`fork`, `zipPar`, `race`, `timeout`) | Lexically scoped tasks (`scope`, `fork`, `all`, `race`, `race_ok`, `with_timeout`) |
-| **Deterministic Testing** | `ZIO Test` (`TestClock`, `TestRandom`, test fibers) | Swappable `Tasks.Deterministic` + `SimClock` (virtual time needs `--engine vm`), built-in shrinking, model checking via the `verify` package |
+| **Deterministic Testing** | `ZIO Test` (`TestClock`, `TestRandom`, test fibers) | Swappable `Tasks.Deterministic` + `SimClock` for virtual time, built-in shrinking, model checking via the `verify` package |
 | **Maturity** | Production-proven, massive JVM ecosystem | Early pre-alpha (`0.0.x`), breaking changes, experimental Windows support |
 
 ---
@@ -43,9 +43,9 @@ Blood removes the garbage collector entirely. It enforces Rust's "one writer or 
 
 This is where ZIO's DNA shows up most clearly in Blood. In ZIO, structured concurrency and `TestClock` let you test timeouts, retries, and races deterministically without sleeping in real time.
 
-Blood treats the task scheduler itself as a typed capability (`needs { std.tasks.Tasks }`). Every concurrent block is lexically scoped (`scope`, `all`, `race`, `race_ok`, `with_timeout`), so child tasks cannot outlive their parent. In production, `main` provides `std.tasks.PoolTasks` (OS thread pool); in tests, you swap in `std.tasks.Tasks.Deterministic` and `std.tasks.SimClock`. Under `blood test --engine vm`, these run virtual-time fibers, so a 30-second timeout or replica race doesn't wait in real time.
+Blood treats the task scheduler itself as a typed capability (`needs { std.tasks.Tasks }`). Every concurrent block is lexically scoped (`scope`, `all`, `race`, `race_ok`, `with_timeout`), so child tasks cannot outlive their parent. In production, `main` provides `std.tasks.PoolTasks` (OS thread pool); in tests, you swap in `std.tasks.Tasks.Deterministic` and `std.tasks.SimClock`. Together these run virtual-time fibers in Blood's test VM, so a 30-second timeout or replica race doesn't wait in real time.
 
-**Watch out:** in native tests, deterministic forks run inline and `SimClock` stays at zero, so the first `race` arm can beat a shorter sleep. Use `--engine vm` when the timing matters.
+**Watch out:** if the test also provides a real service, such as `Clock.Live`, `blood test` runs it natively instead, without a warning. Tasks then run one after another, so the first `race` arm can beat a shorter sleep. See [Testing time](GUIDE/7-testing.md#testing-time).
 
 Blood also has more verification tools than ZIO Test:
 

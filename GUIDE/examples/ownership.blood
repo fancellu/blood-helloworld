@@ -1,0 +1,66 @@
+namespace guide.ownership
+
+pub struct Basket { items: Vec<str> }
+
+/// Reads: borrows the basket.
+pub fn count(basket: Basket) -> u64 { basket.items.len() }
+
+/// Changes it: the caller has to write `mut`.
+pub fn add(mut basket: Basket, item: str) { basket.items.push(item.clone()) }
+
+/// Takes it: the caller has to write `move` and can't use it afterwards.
+pub fn checkout(move basket: Basket) -> Vec<str> {
+    let Basket { items } = move basket
+    items
+}
+
+priv fn say(line: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("$line\n")?
+}
+
+priv fn say_quiet(line: str) needs { std.sys.Stdio } {
+    say(line) ?? ()
+}
+
+/// `defer` runs on every way out of the block it's in, last one first.
+pub fn use_connection(broken: bool) needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound } {
+    say("open")?
+    defer say_quiet("close")
+    if broken { fail std.NotFound {} }
+    say("use")?
+}
+
+/// `Fd` is linear: leaving out the close doesn't compile.
+pub fn save(path: str, text: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let file = std.sys.Fs.open(path, std.sys.OpenHow.Truncate)?
+    defer std.sys.Fs.close_quiet(move file)
+    std.sys.Fs.write_all(file, text)?
+}
+
+test "borrow, mut and move" {
+    let basket = Basket { items: [] }
+    add(mut basket, "tea")
+    add(mut basket, "milk")
+    assert count(basket) == 2
+    let items = checkout(move basket)
+    assert items.len() == 2 && items[0] == "tea"
+}
+
+test "defer runs on success and on failure" {
+    provide { std.sys.Stdio.Capture } {
+        use_connection(false)?
+        assert std.sys.Stdio.Capture.stdout_text()? == "open\nuse\nclose\n"
+    }
+    provide { std.sys.Stdio.Capture } {
+        let missed: Option<()> = try use_connection(true)
+        assert missed.is_none()
+        assert std.sys.Stdio.Capture.stdout_text()? == "open\nclose\n"
+    }
+}
+
+test "save writes the file" {
+    provide { std.sys.MemFs } {
+        save("/note.txt", "hello")?
+        assert std.sys.Fs.read_text("/note.txt")? == "hello"
+    }
+}

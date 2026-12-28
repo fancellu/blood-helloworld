@@ -1,0 +1,29 @@
+# Blood for ZIO developers
+
+A short guide to [Blood](https://github.com/anomalyco/blood) for people who already know ZIO 2 and Scala 3. It's modelled on [Blood's own guide](https://github.com/anomalyco/blood/blob/dev/docs/guide/README.md), but starts from what you know.
+
+The one-sentence version: Blood keeps the `R` and `E` of `ZIO[R, E, A]` in its function signatures, drops the `ZIO` value itself, and replaces the garbage collector with ownership.
+
+| Chapter | In ZIO terms |
+|---|---|
+| [1. Reading Blood](1-reading-blood.md) | Scala 3 syntax, side by side |
+| [2. Ownership](2-ownership.md) | No garbage collector, and what replaces `Scope` |
+| [3. Effects](3-effects.md) | Life without `flatMap` and `for` |
+| [4. Errors and traps](4-errors.md) | The `E` channel, and defects |
+| [5. Services and layers](5-layers.md) | The `R` channel and `ZLayer` |
+| [6. Concurrency](6-concurrency.md) | Fibers, `race`, timeouts and interruption |
+| [7. Testing](7-testing.md) | ZIO Test |
+| [Cheat sheet](cheat-sheet.md) | ZIO to Blood, and what's missing |
+
+Read chapter 2 early even though it's the least like ZIO. Ownership turns up in every chapter after it.
+
+## The code is real
+
+The examples come from files that compile and pass their tests, with Blood 0.0.25 and ZIO 2.1.28:
+
+| | Files | Run them |
+|---|---|---|
+| Blood | [examples/](examples/) | `cd GUIDE/examples`, then `blood test` |
+| ZIO | [zio/…/guide/](../zio/src/test/scala/helloworld/guide/) | `cd zio`, then `sbt test` |
+
+Blood is pre-alpha and changes often, so expect some of this to go out of date. For the official word on any topic, run `blood guide list`, then `blood guide <topic>`.

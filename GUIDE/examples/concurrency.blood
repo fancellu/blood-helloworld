@@ -1,0 +1,48 @@
+namespace guide.concurrency
+
+pub fn price(shop: str, delay_ms: i64, pence: u64) -> u64 needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
+    std.tasks.sleep(std.time.millis(delay_ms))?
+    let _ = shop
+    pence
+}
+
+pub fn total() -> u64 needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
+    let (tea, milk) = all { price("tea", 20, 250)?, price("milk", 10, 120)? }
+    tea + milk
+}
+
+pub fn fastest() -> u64 needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
+    race { price("slow", 40, 100)?, price("fast", 10, 130)? }
+}
+
+pub fn within(limit_ms: i64) -> u64 needs { std.tasks.Tasks } fails { std.tasks.Cancelled, std.tasks.Timeout } {
+    with_timeout(std.time.millis(limit_ms)) { price("slow", 40, 100)? }
+}
+
+test "all runs both and keeps both results" {
+    provide { std.tasks.Tasks.Deterministic } { assert total()? == 370 }
+}
+
+test "race keeps the first result" {
+    provide { std.tasks.Tasks.Deterministic } { assert fastest()? == 130 }
+}
+
+test "with_timeout fails when time runs out" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert within(100)? == 100
+        let outcome = try {
+            within(10)?
+            "in time"
+        } catch {
+            std.tasks.Timeout {} => "timed out",
+            std.tasks.Cancelled {} => "cancelled",
+        }
+        assert outcome == "timed out"
+    }
+}
+
+test "par_map keeps the order" {
+    provide { std.tasks.PoolTasks } {
+        assert std.tasks.par_map([1u64, 2, 3]) { n => n * 10 } == [10u64, 20, 30]
+    }
+}

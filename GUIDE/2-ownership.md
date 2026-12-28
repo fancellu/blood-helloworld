@@ -1,0 +1,96 @@
+# 2. Ownership
+
+This is the part ZIO doesn't prepare you for. Blood has no garbage collector. Every value has one owner, and the compiler decides when it's freed. If you know Rust, this is the same idea without lifetime annotations.
+
+## Three ways to pass a value
+
+```rust
+// Blood
+/// Reads: borrows the basket.
+pub fn count(basket: Basket) -> u64 { basket.items.len() }
+
+/// Changes it: the caller has to write `mut`.
+pub fn add(mut basket: Basket, item: str) { basket.items.push(item.clone()) }
+
+/// Takes it: the caller has to write `move` and can't use it afterwards.
+pub fn checkout(move basket: Basket) -> Vec<str> {
+    let Basket { items } = move basket
+    items
+}
+```
+
+The call says which one it is, so you can see at a glance what might change:
+
+```rust
+// Blood
+let basket = Basket { items: [] }
+add(mut basket, "tea")
+add(mut basket, "milk")
+assert count(basket) == 2
+let items = checkout(move basket)
+```
+
+Using `basket` after that last line doesn't compile:
+
+```text
+use_after_move: use of moved value `b` (moved at expr 6)
+```
+
+Why does `add` call `item.clone()`? It only borrowed `item`, and the basket needs to own what it stores. Copies are always written out, so you can see what they cost.
+
+Some reads copy too. `v.get(i)`, `map.get(k)` and `v.filter(...)` clone what they return. To look without copying, use `v[i]` or `get_view`.
+
+## Cleaning up: `defer` instead of `acquireRelease`
+
+```rust
+// Blood
+/// `defer` runs on every way out of the block it's in, last one first.
+pub fn use_connection(broken: bool) needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound } {
+    say("open")?
+    defer say_quiet("close")
+    if broken { fail std.NotFound {} }
+    say("use")?
+}
+```
+
+```scala
+// ZIO
+def useConnection(broken: Boolean): IO[IOException | NotFound.type, Unit] =
+  ZIO.scoped:
+    for
+      _ <- ZIO.acquireRelease(Console.printLine("open"))(_ => Console.printLine("close").ignore)
+      _ <- ZIO.fail(NotFound).when(broken)
+      _ <- Console.printLine("use")
+    yield ()
+```
+
+Both print `open`, `close` when it fails, and `open`, `use`, `close` when it doesn't. There's also `errdefer`, which runs only on failure.
+
+A `defer` belongs to its block, not to the function. Inside an `if` or a loop body, it runs when that `if` or that turn of the loop ends.
+
+**One big difference:** `defer` doesn't run when the program [traps](4-errors.md#traps-are-not-defects). ZIO runs finalizers even after a defect.
+
+## Linear types: a `Scope` you can't forget
+
+In ZIO, nothing stops you opening a file and never closing it, unless its API makes you use `Scope`. In Blood, a type can be `linear`, which means it must be used up exactly once. File handles are linear.
+
+```rust
+// Blood
+/// `Fd` is linear: leaving out the close doesn't compile.
+pub fn save(path: str, text: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let file = std.sys.Fs.open(path, std.sys.OpenHow.Truncate)?
+    defer std.sys.Fs.close_quiet(move file)
+    std.sys.Fs.write_all(file, text)?
+}
+```
+
+Leave out the `defer` line and you get:
+
+```text
+linear_not_consumed: linear value `file` must be consumed before scope exit
+hint: consume `file` on every exit path (e.g. `close(move file)` or return it)
+```
+
+Tasks are linear too, so you can't fork one and forget it.
+
+Next: [Effects](3-effects.md). Blood's own card: `blood guide ownership`. Full code: [ownership.blood](examples/ownership.blood), [ResourcesSpec.scala](../zio/src/test/scala/helloworld/guide/ResourcesSpec.scala).

@@ -1,0 +1,66 @@
+# 1. Reading Blood
+
+Most of Blood reads like Scala 3 with braces. Here's an enum, a method and a loop.
+
+```rust
+// Blood
+@derive(Copy, Eq, Show)
+pub enum Cup {
+    Small
+    Custom { ml: u64 }
+}
+
+/// The first parameter is a `Cup`, so this is a method: `cup.volume()`.
+pub fn Cup.volume(cup: Cup) -> u64 {
+    match cup {
+        .Small => 250,
+        .Custom { ml } => ml,
+    }
+}
+
+pub fn total_volume(cups: Vec<Cup>) -> u64 {
+    let total: u64 = 0
+    for cup in cups {
+        total += cup.volume()
+    }
+    total
+}
+```
+
+```scala
+// Scala 3
+enum Cup:
+  case Small
+  case Custom(ml: Int)
+
+  def volume: Int = this match
+    case Small      => 250
+    case Custom(ml) => ml
+
+def totalVolume(cups: List[Cup]): Int =
+  cups.map(_.volume).sum
+```
+
+## What looks different
+
+| Scala | Blood | Notes |
+|---|---|---|
+| `import zio.*` | nothing | There are no imports. Write the full path, like `std.sys.Clock.now()`. Common names such as `Vec`, `Map` and `Option` work bare. |
+| `val x = 1` | `let x: u64 = 1` | `let` can be reassigned, like `var`. There is no `val`. |
+| `Some(x)`, `None` | `.Some(x)`, `.None` | The leading dot means "a case of the expected type". |
+| `s"hi $name"` | `"hi $name"` | Every string interpolates. Use `${...}` for anything longer than a name. |
+| `xs.filter(x => x > 3)` | `xs.filter { x => x > 3 }` | |
+| `opt match { case Some(v) => ... }` | `if opt is .Some(v) { ... }` | For a single case. `match` works too, and must be exhaustive. |
+| `x.toLong` | `x.to_i64()` | |
+| `derives Eq` | `@derive(Eq)` | |
+| `List`, `Map` | `Vec`, `Map` | Both are mutable in Blood. |
+
+As in Scala, `if` and `match` are expressions, and a function returns its last expression.
+
+## Three habits to drop
+
+- **Assuming immutability.** `let`, `Vec` and `Map` are all mutable. Blood controls change through [ownership](2-ownership.md) instead: a function can't modify what you pass it unless you write `mut` in the call.
+- **Reaching for `fold` or recursion.** A loop with a local variable is normal here. Blood doesn't guarantee tail calls, so deep recursion can overflow the stack.
+- **Trusting a conversion.** `to_u64()` on a negative number wraps instead of failing. Ordinary `+`, `-` and `*` do the opposite: they stop the program on overflow, where Scala's `Int` silently wraps.
+
+Next: [Ownership](2-ownership.md). Blood's own card: `blood guide language`.

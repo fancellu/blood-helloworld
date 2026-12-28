@@ -4,7 +4,7 @@ Me playing around with [Blood](https://github.com/anomalyco/blood), coming from 
 
 Set up with Blood 0.0.25 on Windows. Blood is pre-alpha, so any of this may change.
 
-See [NEON.md](NEON.md) for how Blood compares with ZIO.
+New to Blood but know ZIO? Start with the [guide](GUIDE/README.md). [NEON.md](NEON.md) is a longer comparison of the two.
 
 ## Experiments
 

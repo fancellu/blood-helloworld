@@ -23,6 +23,17 @@ ZIO Test gives every test a `TestClock` and a `TestConsole`. Blood gives you not
 
 ## Property tests
 
+An ordinary test checks examples you thought of: 25 rows need 1 page, 26 rows need 2. A **property test** checks a rule that should hold for *every* input, and lets the computer pick the inputs. It's good at finding the cases you didn't think of.
+
+Say you're splitting rows into pages of 25:
+
+```rust
+// Blood
+pub fn pages(rows: u64) -> u64 { rows / 25 + if rows % 25 > 0 { 1 } else { 0 } }
+```
+
+One rule is that the pages must have room for all the rows. Here it is as a property test:
+
 ```rust
 // Blood
 test "all rows fit on the pages" (seed: u64, mut t: std.Tape) {
@@ -40,7 +51,52 @@ test("all rows fit on the pages") {
 }
 ```
 
-By default Blood tries 8 seeds, where ZIO tries 200 samples, so ask for more with `blood test --seeds 200`. When a test fails, Blood shrinks the input and prints a `--replay` command that repeats the failure. The [`verify`](https://github.com/anomalyco/blood/tree/dev/pkg/verify) package goes further, with model checking.
+In ZIO, a `Gen` describes the inputs. In Blood, you ask for random values as you go, and `t.pick(1000)` gives a number from 0 to 999.
+
+### The seed and the tape
+
+The test never mentions `seed`, so what is it for? **`blood test` uses it.** It runs the test once for each seed, and each time it starts the random numbers in `t` from that seed. The same seed always gives the same numbers, so a failure can be repeated.
+
+You have to declare `seed: u64` before the tape, even if you don't use it. By default Blood runs seeds 0 to 7, which makes 8 tries, where ZIO makes 200. Ask for more with `blood test --seeds 200`, or run just one with `--seed 3`.
+
+**A `Tape` is a recording of every random choice the test makes.** Think of a cassette tape: Blood records while the test runs, and can play the recording back later. It's `mut` because each `pick` adds to it.
+
+`pick` is the simplest choice. There's also `t.bool()`, `t.int_span(-10, 10)`, `t.ascii(20)` for text and `t.vec(...)` for lists.
+
+### Shrinking
+
+Random inputs find bugs, but they're often messy. Suppose `pages` forgot about the last, partly full page and just returned `rows / 25`. The test fails with 535 rows. Is there something special about 535?
+
+**Shrinking** answers that. When a property test fails, the test runner looks for a simpler input that still fails. It keeps trying smaller ones until it can't find any more, or reaches a limit. Blood printed this for the broken version, with the test's name shortened to `...`:
+
+```text
+fail cases=1 seed=0: assertion_failed: 525 < 535
+original: bt1_27_..._0_535
+shrink: 14/192 probes
+reduced: bt1_27_..._0_1
+rerun: blood test --replay 'bt1_27_..._0_1' --engine vm
+```
+
+You can see the tape in there. `0_535` means seed 0, then one pick of 535. After 14 tries it had become `0_1`, a pick of 1, and that makes the bug obvious: one row needs a page, but `1 / 25` is 0.
+
+Blood shrinks the *tape*, not your data. It changes the recorded numbers, plays them back, and keeps the change if the test still fails. So it works whatever you build from those numbers. The `rerun` line plays back the shortest tape, so you can use it while you fix the bug.
+
+ZIO Test shrinks too, but there each `Gen` knows how to make its own values simpler. For the same mistake, it said:
+
+```text
+Test failed after 1 iteration with input: 1
+Original input before shrinking was: 28
+```
+
+### Finding a rule to test
+
+The hard part is thinking of a rule that isn't just the same code again. These usually work:
+
+- **There and back:** decoding what you encoded gives you the original.
+- **Something that never changes:** sorting a list keeps the same number of items.
+- **A slow but simple version:** your clever code gives the same answer as the obvious code.
+
+Random inputs can still miss a bug. For small state machines, Blood's [`verify`](https://github.com/anomalyco/blood/tree/dev/pkg/verify) package can do **model checking**, which tries every state the design can reach instead of a random few.
 
 ## Testing time
 

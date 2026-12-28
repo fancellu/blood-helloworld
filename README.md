@@ -9,6 +9,7 @@ See [NEON.md](NEON.md) for how Blood compares with ZIO.
 ## Experiments
 
 - [greeter.blood](greeter.blood): a service with a live and a test layer, like `ZLayer`. The live layer depends on the clock, and the tests move time forward.
+- [zio/](zio/): the same program in ZIO 2.1.28, with a side-by-side comparison.
 
 ## Everyday commands
 

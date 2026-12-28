@@ -6,7 +6,7 @@ pub service Greeter {
 }
 
 /// Greets by the local time of day.
-/// In ZIO: a `ZLayer[Clock, Nothing, Greeter]`.
+/// In ZIO: `ULayer[Greeter]`. ZIO 2 has the clock built in, so its type doesn't mention it.
 pub layer Greeter.Live: Greeter needs { std.sys.Clock } {
     fn greet(name: str) -> str {
         "${salutation(local_hour())}, $name!"
@@ -19,7 +19,7 @@ pub layer Greeter.Plain: Greeter {
 }
 
 /// The program. It asks for a Greeter and doesn't know which one it gets.
-/// In ZIO: `ZIO[Greeter & Console, IOException, Unit]`.
+/// In ZIO: `ZIO[Greeter, IOException, Unit]`. The console is built in too.
 pub fn welcome(name: str) needs { Greeter, std.sys.Stdio } fails { std.sys.IoError } {
     let line = Greeter.greet(name)
     std.sys.Stdio.write_out("$line\n")?
@@ -42,7 +42,9 @@ priv fn salutation(hour: i64) -> str {
 priv fn local_hour() -> i64 needs { std.sys.Clock } {
     let now = std.sys.Clock.wall()
     let offset = std.sys.Clock.zone_offset(now) ?? 0
-    (now.ns / 1_000_000_000 + offset) / 3600 % 24
+    let seconds = now.ns / 1_000_000_000 + offset
+    // `%` keeps the sign, so a time before 1970 needs wrapping back into the day.
+    (seconds % 86_400 + 86_400) % 86_400 / 3600
 }
 
 test "salutation changes at each boundary" {
@@ -69,6 +71,19 @@ test "the live Greeter follows the clock" {
         std.sys.Clock.Test.advance(std.time.seconds(9 * 3600))
         assert Greeter.greet("Ada") == "Good morning, Ada!"
         std.sys.Clock.Test.advance(std.time.seconds(10 * 3600))
+        assert Greeter.greet("Ada") == "Good evening, Ada!"
+    }
+}
+
+/// Wraps another clock and puts it five hours behind UTC.
+priv layer FiveHoursBehind: std.sys.Clock needs { std.sys.Clock } {
+    fn zone_offset(_t: std.time.Timestamp) -> i64 { -5 * 3600 }
+    ..
+}
+
+// Midnight UTC is 19:00 the day before.
+test "the live Greeter uses the local time zone" {
+    provide { Greeter.Live, std.sys.Clock.Test, FiveHoursBehind } {
         assert Greeter.greet("Ada") == "Good evening, Ada!"
     }
 }

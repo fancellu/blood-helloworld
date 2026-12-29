@@ -2,7 +2,7 @@
 
 Me playing around with [Blood](https://github.com/anomalyco/blood), coming from Scala FP. Not a real project.
 
-Set up with Blood 0.0.25 on Windows. Blood is pre-alpha, so any of this may change.
+Set up with Blood 0.0.26 on Windows. Blood is pre-alpha, so any of this may change.
 
 New to Blood but know ZIO? [Blood vs ZIO](BLOOD_VS_ZIO.md) is a quick overview, and the [guide](GUIDE/README.md) has the details.
 
@@ -26,17 +26,17 @@ blood run
 blood build --opt z --lto full -o hello.exe
 ```
 
-`blood build` is already a release build; `--dev` gives a quick unoptimized one. Sizes for the starter hello world:
+`blood build` is already a release build; `--dev` gives a quick unoptimized one. Sizes for the starter hello world, with 0.0.26:
 
 | Options | Size |
 |---|---|
-| `--dev` | 308 KB |
-| default | 105 KB |
-| `--lto full` | 91 KB |
-| `--opt s` | 82 KB |
-| `--opt z` | 80 KB |
-| `--opt s --lto full` | 68 KB |
-| **`--opt z --lto full`** | **64 KB** |
+| `--dev` | 316 KB |
+| default | 110 KB |
+| `--lto full` | 96 KB |
+| `--opt s` | 87 KB |
+| `--opt z` | 84 KB |
+| `--opt s --lto full` | 73 KB |
+| **`--opt z --lto full`** | **69 KB** |
 
 `--opt z` favours size over speed. For heavy computation, use `--lto full` on its own.
 

@@ -47,14 +47,15 @@ Virtual time jumps straight to the next wake-up, so nothing waits in real time.
 
 Add `std.tasks.SimClock` if the code also reads `std.sys.Clock`, and the clock will move in step with the sleeps.
 
-**Virtual time can switch itself off.** It only works in Blood's test VM. `blood test` decides for itself whether to use the VM or run natively, and doesn't say which. This is what we saw with 0.0.25:
+**Virtual time can switch itself off.** It only works in Blood's test VM. `blood test` decides for itself whether to use the VM or run natively, and doesn't say which. This is what we saw with 0.0.26:
 
 | With `Tasks.Deterministic`, the test | What happens |
 |---|---|
 | Starts tasks, with `fork`, `all`, `race` or `with_timeout` | Virtual time |
 | Sleeps, then reads the time from `SimClock` | Virtual time |
 | Only sleeps, even with `SimClock` provided | Runs natively: the sleep really waits |
-| Also uses something real, like `Clock.Live` | Runs natively: tasks run one after another, so the *slower* side can win a race |
+| Starts tasks, but also uses the real file system (`SystemFs`) | Runs natively: tasks run one after another, so the *slower* side can win a race |
+| Starts tasks, but also uses the real clock (`Clock.Live`) | Refused with an error |
 
 **To be sure, ask for the VM:**
 

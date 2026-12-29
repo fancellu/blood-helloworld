@@ -2,7 +2,7 @@
 
 A quick overview. For the nitty-gritty, with tested code on both sides, see the [guide](GUIDE/README.md).
 
-> I asked Gemini Neon to compare the two. This is its answer, with corrections checked against Blood 0.0.25 (28 December 2026). Section 5 was added later.
+> I asked Gemini Neon to compare the two. This is its answer, with corrections checked against Blood 0.0.26 (29 December 2026). Section 5 was added later.
 
 **Blood** (`anomalyco/blood`, built by former ZIO core contributor Kit Langton at Anomaly) is essentially the `ZIO[R, E, A]` mental model extracted from the JVM and baked directly into a native, zero-GC systems language. *(Note: this refers to Anomaly's Blood at `blood-lang.org`, not the unrelated one-person research compiler `jkindrix/blood` which focuses on `perform`/`resume` algebraic effects.)*
 
@@ -51,7 +51,7 @@ This is where ZIO's DNA shows up most clearly in Blood. In ZIO, structured concu
 
 Blood treats the task scheduler itself as a typed capability (`needs { std.tasks.Tasks }`). Every concurrent block is lexically scoped (`scope`, `all`, `race`, `race_ok`, `with_timeout`), so child tasks cannot outlive their parent. In production, `main` provides `std.tasks.PoolTasks` (OS thread pool); in tests, you swap in `std.tasks.Tasks.Deterministic` and `std.tasks.SimClock`. Together these run virtual-time fibers in Blood's test VM, so a 30-second timeout or replica race doesn't wait in real time.
 
-**Watch out:** if the test also provides a real service, such as `Clock.Live`, `blood test` runs it natively instead, without a warning, unless you ask for the VM with `--engine vm`. Tasks then run one after another, so the first `race` arm can beat a shorter sleep. See [Testing time](GUIDE/7-testing.md#testing-time).
+**Watch out:** if the test also provides a real service, such as the file system, `blood test` can run it natively instead, without a warning, unless you ask for the VM with `--engine vm`. Tasks then run one after another, so the first `race` arm can beat a shorter sleep. See [Testing time](GUIDE/7-testing.md#testing-time).
 
 Blood also has more verification tools than ZIO Test:
 

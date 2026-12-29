@@ -21,7 +21,7 @@ Read chapter 2 early even though it's the least like ZIO. Ownership turns up in 
 
 ## The code is real
 
-The examples come from files that compile and pass their tests, with Blood 0.0.25 and ZIO 2.1.28. The first time you run them, each side downloads the packages it needs.
+The examples come from files that compile and pass their tests, with Blood 0.0.26 and ZIO 2.1.28. The first time you run them, each side downloads the packages it needs.
 
 | | Files | Run them |
 |---|---|---|

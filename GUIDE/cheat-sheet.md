@@ -30,7 +30,7 @@
 
 ## No direct equivalent
 
-We looked for these in the 0.0.25 standard library and didn't find them.
+We looked for these in the 0.0.26 standard library and didn't find them.
 
 | ZIO | What to do in Blood |
 |---|---|

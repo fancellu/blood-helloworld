@@ -8,6 +8,7 @@
 | `UIO[A]` | `-> A needs { ... }`, because Blood lists the clock and console too. Plain `-> A` is closer to an ordinary Scala function. | [3](3-effects.md) |
 | `flatMap`, `for` | One line after another, with `?` | [3](3-effects.md) |
 | `ZIO.foreach` | `for x in xs { ... }` | [3](3-effects.md) |
+| `NonEmptyChunk` | `std.NonEmptyVec`, new in 0.0.26. `first` and `last` give you a value, not an `Option`. `from_vec` gives an empty list back as an `.Err`. | [1](1-reading-blood.md#what-looks-different) |
 | `retry(Schedule...)` | `schedule.retry`, from the `schedule` package | [3](3-effects.md) |
 | `ZIO.fail(e)` | `fail e` | [4](4-errors.md) |
 | `orElseSucceed(x)` | `?? x` | [4](4-errors.md) |

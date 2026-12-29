@@ -43,3 +43,17 @@ test "strings and options" {
         assert ml == 400
     }
 }
+
+/// No `Option` and no trap: there is always a first cup.
+pub fn first_volume(cups: std.NonEmptyVec<Cup>) -> u64 {
+    cups.first().volume()
+}
+
+test "a NonEmptyVec always has a first item" {
+    let cups = std.NonEmptyVec.one(Cup.Small)
+    cups.push(.Custom { ml: 400 })
+    assert first_volume(cups) == 250 && cups.len() == 2
+
+    let none: Vec<Cup> = []
+    assert std.NonEmptyVec.from_vec(move none) is .Err(_)
+}

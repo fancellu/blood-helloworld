@@ -56,6 +56,7 @@ def totalVolume(cups: List[Cup]): Int =
 | `x.toLong` | `x.to_i64()` | |
 | `derives Eq` | `@derive(Eq)` | `Copy` in the example above means the value is copied freely, like an `Int`. See [chapter 2](2-ownership.md#one-writer-or-many-readers). You can also [write your own](9-deriving.md). |
 | `List`, `Map` | `Vec`, `Map` | Both are mutable in Blood. |
+| `NonEmptyChunk` | `std.NonEmptyVec` | A list that can't be empty, so `first` always works. |
 
 As in Scala, `if` and `match` are expressions, and a function returns its last expression.
 

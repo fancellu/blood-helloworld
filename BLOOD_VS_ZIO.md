@@ -1,4 +1,13 @@
-# Blood vs ZIO
+<p align="center">
+  <img src="docs/versus.png" width="100%" alt="Blood vs ZIO: the same R and E. One is a library, the other a language. ZIO[R, E, A] becomes -&gt; A needs { R } fails { E }.">
+</p>
+
+<p align="center">
+  <a href="README.md">README</a> ·
+  <a href="GUIDE/README.md"><b>Guide</b></a> ·
+  <a href="zio/README.md">Side by side</a> ·
+  <a href="GUIDE/cheat-sheet.md">Cheat sheet</a>
+</p>
 
 A quick overview. For the nitty-gritty, with tested code on both sides, see the [guide](GUIDE/README.md).
 

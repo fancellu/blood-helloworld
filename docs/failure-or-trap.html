@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A failure can be handled, a trap can't</title>
+  <link rel="stylesheet" href="style/blood.css">
+</head>
+<body>
+  <div class="page diagram">
+    <h1 class="head">A failure can be handled, a trap can't</h1>
+    <p class="lead">a failure is an ordinary result.<b>a trap ends the program.</b></p>
+    <svg viewBox="0 20 960 548" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="failure-or-trap-title failure-or-trap-desc">
+        <title id="failure-or-trap-title">A failure can be handled, a trap can't</title>
+        <desc id="failure-or-trap-desc">A failure leaves the function, runs defer and can be caught so the program carries on; a trap skips defer, cannot be caught and ends the whole program.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a2a2a2"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#dc1f3a"/></marker>
+        </defs>
+        <rect y="0" width="100%" height="100%" fill="#0c0c0c"/>
+        <line x1="280" y1="72" x2="280" y2="104" stroke="#a2a2a2" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="280" y1="208" x2="280" y2="248" stroke="#a2a2a2" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="280" y1="308" x2="280" y2="336" stroke="#a2a2a2" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="280" y1="396" x2="280" y2="424" stroke="#a2a2a2" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="280" y1="484" x2="280" y2="512" stroke="#a2a2a2" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="392" y1="156" x2="560" y2="156" stroke="#a2a2a2" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="680" y1="188" x2="680" y2="336" stroke="#a2a2a2" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="680" y1="396" x2="680" y2="512" stroke="#dc1f3a" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <rect x="297" y="222" width="46" height="16" rx="2" fill="#0c0c0c"/><text x="320" y="234" fill="#a2a2a2" font-size="12" text-anchor="middle" letter-spacing="0.06em">FAIL</text>
+        <rect x="453" y="130" width="46" height="16" rx="2" fill="#0c0c0c"/><text x="476" y="142" fill="#a2a2a2" font-size="12" text-anchor="middle" letter-spacing="0.06em">TRAP</text>
+        <rect x="160" y="32" width="240" height="40" rx="2" fill="#0c0c0c"/>
+        <rect x="160" y="32" width="240" height="40" rx="2" fill="#161616" stroke="#f2f2f2" stroke-width="1.2"/>
+        <text x="280" y="57" fill="#f2f2f2" font-size="16" font-weight="700" text-anchor="middle">Something goes wrong</text>
+        <polygon points="280,104 392,156 280,208 168,156" fill="#161616" stroke="#f2f2f2" stroke-width="1.2"/>
+        <text x="280" y="161" fill="#f2f2f2" font-size="16" font-weight="700" text-anchor="middle">fail or trap?</text>
+        <rect x="160" y="248" width="240" height="60" rx="2" fill="#0c0c0c"/>
+        <rect x="160" y="248" width="240" height="60" rx="2" fill="#161616" stroke="#f2f2f2" stroke-width="1.2"/>
+        <text x="280" y="276" fill="#f2f2f2" font-size="16" font-weight="700" text-anchor="middle">The function stops</text>
+        <text x="280" y="294" fill="#a2a2a2" font-size="12" text-anchor="middle">fail, or ? passing it up</text>
+        <rect x="160" y="336" width="240" height="60" rx="2" fill="#0c0c0c"/>
+        <rect x="160" y="336" width="240" height="60" rx="2" fill="#161616" stroke="#f2f2f2" stroke-width="1.2"/>
+        <text x="280" y="364" fill="#f2f2f2" font-size="16" font-weight="700" text-anchor="middle">defer runs</text>
+        <text x="280" y="382" fill="#a2a2a2" font-size="12" text-anchor="middle">in each block on the way out</text>
+        <rect x="160" y="424" width="240" height="60" rx="2" fill="#0c0c0c"/>
+        <rect x="160" y="424" width="240" height="60" rx="2" fill="#161616" stroke="#f2f2f2" stroke-width="1.2"/>
+        <text x="280" y="452" fill="#f2f2f2" font-size="16" font-weight="700" text-anchor="middle">catch handles it</text>
+        <text x="280" y="470" fill="#a2a2a2" font-size="12" text-anchor="middle">or ?? gives a default</text>
+        <rect x="160" y="512" width="240" height="40" rx="2" fill="#0c0c0c"/>
+        <rect x="160" y="512" width="240" height="40" rx="2" fill="none" stroke="#a2a2a2" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <text x="280" y="537" fill="#f2f2f2" font-size="16" font-weight="700" text-anchor="middle">The program carries on</text>
+        <rect x="560" y="124" width="240" height="64" rx="2" fill="#0c0c0c"/>
+        <rect x="560" y="124" width="240" height="64" rx="2" fill="#161616" stroke="#f2f2f2" stroke-width="1.2"/>
+        <text x="680" y="154" fill="#f2f2f2" font-size="16" font-weight="700" text-anchor="middle">The program traps</text>
+        <text x="680" y="172" fill="#a2a2a2" font-size="12" text-anchor="middle">overflow, or a bad index</text>
+        <rect x="560" y="336" width="240" height="60" rx="2" fill="#0c0c0c"/>
+        <rect x="560" y="336" width="240" height="60" rx="2" fill="#24090e" stroke="#dc1f3a" stroke-width="1.2"/>
+        <text x="680" y="364" fill="#f2f2f2" font-size="16" font-weight="700" text-anchor="middle">defer is skipped</text>
+        <text x="680" y="382" fill="#a2a2a2" font-size="12" text-anchor="middle">no catch can stop it</text>
+        <rect x="560" y="512" width="240" height="40" rx="2" fill="#0c0c0c"/>
+        <rect x="560" y="512" width="240" height="40" rx="2" fill="#24090e" stroke="#dc1f3a" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <text x="680" y="537" fill="#f2f2f2" font-size="16" font-weight="700" text-anchor="middle">The whole program ends</text>
+      </svg>
+  </div>
+</body>
+</html>

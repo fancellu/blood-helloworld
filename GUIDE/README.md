@@ -1,4 +1,14 @@
-# Blood for ZIO developers
+<p align="center">
+  <img src="../docs/guide.png" width="100%" alt="Blood for ZIO developers: you already know ZIO 2 and Scala 3, so start from there. Below it, a line of Blood: pub fn start(settings: Map&lt;str, str&gt;) -&gt; str fails { ConfigError, Refused }">
+</p>
+
+<p align="center">
+  <a href="../README.md">README</a> ·
+  <a href="1-reading-blood.md"><b>Start reading</b></a> ·
+  <a href="cheat-sheet.md">Cheat sheet</a> ·
+  <a href="../BLOOD_VS_ZIO.md">Blood vs ZIO</a> ·
+  <a href="#the-code-is-real">The code</a>
+</p>
 
 A short guide to [Blood](https://github.com/anomalyco/blood) for people who already know ZIO 2 and Scala 3. It's modelled on [Blood's own guide](https://github.com/anomalyco/blood/blob/dev/docs/guide/README.md), but starts from what you know.
 

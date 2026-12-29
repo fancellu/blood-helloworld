@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The size of hello.exe</title>
+  <link rel="stylesheet" href="style/blood.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-12%" y="-25%" width="124%" height="150%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.045 0.07" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4.4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+  <div class="page" style="padding: 44px 48px 36px">
+    <p style="font-size: 25px; margin-bottom: 24px">a whole program in <span class="stamp">69 KB</span>. a quick --dev build is 4.6× bigger.</p>
+    <table class="bars">
+      <tr><th style="width: 310px">blood build</th><th style="color: var(--red-text)">hello.exe</th><th class="end">--dev (100%)</th><th class="end" style="width: 190px"></th><th class="end" style="width: 130px">size</th></tr>
+      <tr><td>--dev</td><td colspan="2"><div class="track"><i style="width: 100.00%"></i></div></td><td class="end red"></td><td class="end">316 KB</td></tr>
+      <tr><td>no options</td><td colspan="2"><div class="track"><i style="width: 34.81%"></i></div></td><td class="end red">2.9× smaller</td><td class="end">110 KB</td></tr>
+      <tr><td>--lto full</td><td colspan="2"><div class="track"><i style="width: 30.38%"></i></div></td><td class="end red">3.3× smaller</td><td class="end">96 KB</td></tr>
+      <tr><td>--opt s</td><td colspan="2"><div class="track"><i style="width: 27.53%"></i></div></td><td class="end red">3.6× smaller</td><td class="end">87 KB</td></tr>
+      <tr><td>--opt z</td><td colspan="2"><div class="track"><i style="width: 26.58%"></i></div></td><td class="end red">3.8× smaller</td><td class="end">84 KB</td></tr>
+      <tr><td>--opt s --lto full</td><td colspan="2"><div class="track"><i style="width: 23.10%"></i></div></td><td class="end red">4.3× smaller</td><td class="end">73 KB</td></tr>
+      <tr><td>--opt z --lto full</td><td colspan="2"><div class="track"><i style="width: 21.84%"></i></div></td><td class="end red">4.6× smaller</td><td class="end">69 KB</td></tr>
+    </table>
+  </div>
+</body>
+</html>

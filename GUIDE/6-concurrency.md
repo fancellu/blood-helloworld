@@ -60,7 +60,7 @@ ZIO can interrupt a fiber between any two steps. Blood only *asks* a task to sto
 
 **There are two sleeps.** Inside a task, use `std.tasks.sleep`. `std.sys.Clock.sleep` ignores cancelling: when we put a 300 ms one inside a 20 ms `with_timeout`, it ran to the end. The `schedule` package waits on `std.sys.Clock` too, so a retry in the middle of its backoff can't be cut short.
 
-![Timeline: a 20 ms timeout around a 300 ms sleep. ZIO.sleep and std.tasks.sleep stop at 20 ms. std.sys.Clock.sleep runs for the full 300 ms, and only then does with_timeout return.](diagrams/timeout.svg)
+![Timeline: a 20 ms timeout around a 300 ms sleep. ZIO.sleep and std.tasks.sleep stop at 20 ms. std.sys.Clock.sleep runs for the full 300 ms, and only then does with_timeout return.](../docs/timeout.png)
 
 **Cleanup isn't protected.** ZIO finalizers can't be interrupted. In a cancelled Blood task, `std.tasks.sleep` and channel operations inside a `defer` give up at once, so don't rely on them there.
 

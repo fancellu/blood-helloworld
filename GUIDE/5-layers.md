@@ -4,7 +4,7 @@ This is where you'll feel at home. A `service` is a trait, a `layer` is a `ZLaye
 
 As a reminder, here's that program with its two sets of layers. The code stays the same, and only the ends of the arrows change. The test side is what `main_ok` provides in [main.blood](../main.blood).
 
-![Diagram: welcome needs a Greeter and Stdio, and Greeter.Live needs a Clock. In main, those are the real clock and console. In the test, they are Clock.Fixed and Stdio.Capture.](diagrams/layers.svg)
+![Diagram: welcome needs a Greeter and Stdio, and Greeter.Live needs a Clock. In main, those are the real clock and console. In the test, they are Clock.Fixed and Stdio.Capture.](../docs/layers.png)
 
 ## A layer with state
 

@@ -1,0 +1,214 @@
+//! Hello, kitty: a hatched cat. `blood run blood_helloworld.kitty.main` prints it in the terminal.
+//! With `-- 260`, it writes a picture 260 dots wide instead, which is how docs/banner.png gets its cat.
+namespace blood_helloworld.kitty
+
+/// The size of the drawing, in its own units. Everything below is in these.
+const WIDE: f32 = 270.0
+const TALL: f32 = 220.0
+/// Half the width of a drawn line.
+const PEN: f32 = 1.5
+
+@derive(Copy, Eq, Show)
+pub enum Ink {
+    White
+    Red
+}
+
+/// What is at one point: an ink, and how much of it. 0 is bare ground and 1 is solid.
+@derive(Copy, Eq, Show)
+pub struct Mark {
+    pub ink: Ink = .White
+    pub tone: f32 = 0.0
+}
+
+const GROUND: Mark = Mark {}
+const WHITE: Mark = Mark { tone: 1.0 }
+const RED: Mark = Mark { ink: .Red, tone: 1.0 }
+
+@derive(Copy)
+struct At {
+    x: f32
+    y: f32
+}
+
+/// How far `p` is outside an ellipse, roughly. Negative means inside, here and in the other shapes.
+priv fn ellipse(p: At, cx: f32, cy: f32, rx: f32, ry: f32) -> f32 {
+    let x = (p.x - cx) / rx
+    let y = (p.y - cy) / ry
+    (std.f32.sqrt(x * x + y * y) - 1.0) * std.f32.min(rx, ry)
+}
+
+/// The distance from `p` to the line from `a` to `b`.
+priv fn line(p: At, a: At, b: At) -> f32 {
+    let (dx, dy) = (b.x - a.x, b.y - a.y)
+    let along = ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)
+    let t = std.f32.clamp(along, 0.0, 1.0)
+    let (x, y) = (p.x - a.x - dx * t, p.y - a.y - dy * t)
+    std.f32.sqrt(x * x + y * y)
+}
+
+/// A triangle, with its corners given clockwise.
+priv fn triangle(p: At, a: At, b: At, c: At) -> f32 {
+    let far = -1000.0f32
+    for (from, to) in [(a, b), (b, c), (c, a)] {
+        let (dx, dy) = (to.x - from.x, to.y - from.y)
+        let side = ((p.x - from.x) * dy - (p.y - from.y) * dx) / std.f32.sqrt(dx * dx + dy * dy)
+        far = std.f32.max(far, side)
+    }
+    far
+}
+
+/// The light comes from the upper left, so tone falls away to the lower right.
+priv fn lit(p: At, cx: f32, cy: f32, rx: f32, ry: f32) -> f32 {
+    let slope = (p.x - cx) / rx * 0.65 + (p.y - cy) / ry * 0.6
+    std.f32.clamp(0.72 - slope * 0.75, 0.12, 1.0)
+}
+
+/// The drawing itself: what is at `p`, nearest thing first.
+pub fn mark(x: f32, y: f32) -> Mark {
+    let p = At { x, y }
+    // The face is the same on both sides, so most of it is drawn once, on the right.
+    let m = At { x: 120.0 + (x - 120.0).abs(), y }
+
+    let head = ellipse(p, 120.0, 112.0, 80.0, 60.0)
+    let ear = triangle(m, At { x: 132.0, y: 62.0 }, At { x: 178.0, y: 12.0 }, At { x: 194.0, y: 92.0 })
+    let paw = ellipse(p, 231.0, 106.0, 25.0, 23.0)
+    let arm = line(p, At { x: 231.0, y: 110.0 }, At { x: 221.0, y: 240.0 }) - 17.0
+    let body = ellipse(p, 120.0, 236.0, 88.0, 78.0)
+
+    let whisker = std.f32.min(
+        line(m, At { x: 172.0, y: 122.0 }, At { x: 216.0, y: 114.0 }),
+        line(m, At { x: 171.0, y: 131.0 }, At { x: 214.0, y: 136.0 }),
+    )
+    if whisker < 1.1 && paw > 3.0 && arm > 3.0 { return if head < 0.0 { GROUND } else { WHITE } }
+
+    if head < 0.0 {
+        let eye = ellipse(m, 152.0, 106.0, 17.0, 16.0)
+        if eye < 0.0 {
+            // Looking at the paw, with a glint of the light.
+            if ellipse(p, 95.0, 100.0, 3.2, 3.2) < 0.0 || ellipse(p, 159.0, 100.0, 3.2, 3.2) < 0.0 { return WHITE }
+            let pupil = std.f32.min(ellipse(p, 90.0, 106.0, 7.0, 13.0), ellipse(p, 154.0, 106.0, 7.0, 13.0))
+            return if pupil < 0.0 { GROUND } else { WHITE }
+        }
+        if eye < 3.0 { return GROUND }
+
+        let nose = triangle(p, At { x: 111.0, y: 124.0 }, At { x: 129.0, y: 124.0 }, At { x: 120.0, y: 133.0 })
+        if nose < 1.0 { return RED }
+        // Two arcs hang from the nose.
+        if y > 137.0 && ellipse(m, 129.0, 137.0, 9.5, 9.0).abs() < PEN { return GROUND }
+        if line(p, At { x: 120.0, y: 133.0 }, At { x: 120.0, y: 138.0 }) < PEN { return GROUND }
+
+        // A tabby's stripes.
+        let stripe = std.f32.min(
+            line(p, At { x: 120.0, y: 50.0 }, At { x: 120.0, y: 80.0 }),
+            line(m, At { x: 134.0, y: 52.0 }, At { x: 131.0, y: 74.0 }),
+        )
+        if stripe < 2.4 { return GROUND }
+        return if head > -2.0 * PEN { WHITE } else { Mark { tone: lit(p, 120.0, 112.0, 80.0, 60.0) } }
+    }
+    if ear < 0.0 {
+        let inside = triangle(m, At { x: 146.0, y: 66.0 }, At { x: 174.0, y: 30.0 }, At { x: 184.0, y: 84.0 })
+        if inside < 0.0 { return Mark { ink: .Red, tone: 0.55 } }
+        return if ear > -2.0 * PEN { WHITE } else { Mark { tone: lit(p, 120.0, 50.0, 100.0, 60.0) } }
+    }
+
+    if paw < 0.0 {
+        for (cx, cy) in [(215.0f32, 102.0f32), (225.0, 93.0), (238.0, 93.0), (248.0, 102.0)] {
+            if ellipse(p, cx, cy, 4.2, 5.0) < 0.0 { return RED }
+        }
+        if ellipse(p, 231.5, 113.0, 9.5, 7.0) < 0.0 { return RED }
+        return if paw > -2.0 * PEN { WHITE } else { Mark { tone: lit(p, 231.0, 106.0, 25.0, 23.0) } }
+    }
+    if arm < 0.0 && head > 3.0 {
+        return if arm > -2.0 * PEN { WHITE } else { Mark { tone: lit(p, 221.0, 175.0, 30.0, 80.0) * 0.8 } }
+    }
+
+    if body < 0.0 && head > 3.0 && arm > 3.0 {
+        let bell = ellipse(p, 120.0, 189.0, 9.0, 9.0)
+        if bell < 0.0 { return if line(p, At { x: 120.0, y: 190.0 }, At { x: 120.0, y: 198.0 }) < PEN { GROUND } else { WHITE } }
+        if bell < 2.5 { return GROUND }
+        if head < 14.0 { return RED }
+        if head < 17.0 { return GROUND }
+        return if body > -2.0 * PEN { WHITE } else { Mark { tone: lit(p, 120.0, 236.0, 88.0, 78.0) * 0.75 } }
+    }
+    GROUND
+}
+
+/// The cat in letters, `columns` wide. A letter is twice as tall as it is wide, so there are half as many rows.
+pub fn letters(columns: u64) -> str {
+    let cell = WIDE / columns.to_f32()
+    let rows = (TALL / cell / 2.0).to_u64()
+    let out = ""
+    for row in 0..rows {
+        for column in 0..columns {
+            let m = mark((column.to_f32() + 0.5) * cell, (row.to_f32() + 0.5) * cell * 2.0)
+            let letter = if m.tone < 0.05 {
+                " "
+            } else if m.tone < 0.45 {
+                "/"
+            } else if m.tone < 0.8 {
+                "X"
+            } else {
+                "#"
+            }
+            if m.ink == .Red && letter != " " { out.push("\x1b[31m$letter\x1b[0m") } else { out.push(letter) }
+        }
+        out.push("\n")
+    }
+    out
+}
+
+/// Whether hatching of this tone covers a dot: diagonal lines, which get thicker with the tone.
+pub fn hatched(column: u64, row: u64, tone: f32) -> bool {
+    tone > 0.0 && ((column + row) % 6).to_f32() < tone * 6.0
+}
+
+/// The cat as a picture in the PPM format, which is plain text.
+pub fn picture(columns: u64) -> str {
+    let cell = WIDE / columns.to_f32()
+    let rows = (TALL / cell).to_u64()
+    let out = "P3\n$columns $rows\n255\n"
+    for row in 0..rows {
+        for column in 0..columns {
+            let m = mark((column.to_f32() + 0.5) * cell, (row.to_f32() + 0.5) * cell)
+            out.push(if !hatched(column, row, m.tone) {
+                "12 12 12\n"
+            } else if m.ink == .Red {
+                "220 31 58\n"
+            } else {
+                "242 242 242\n"
+            })
+        }
+    }
+    out
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let args = std.os.args()
+    let out = if args.len() > 0 { picture(std.num.parse_u64(args[0])?) } else { letters(78) }
+    std.sys.Stdio.write_out(out)?
+}
+
+test "the same cat at any size" {
+    assert mark(90.0, 106.0) == GROUND
+    assert mark(120.0, 127.0) == RED
+    assert mark(0.0, 0.0) == GROUND
+}
+
+test "hatching gets denser with the tone" {
+    assert covered(0.0) == 0
+    assert covered(0.5) == 3
+    assert covered(1.0) == 6
+}
+
+/// How many of six dots in a row are covered.
+priv fn covered(tone: f32) -> u64 {
+    let n = 0
+    for column in 0u64..6 { if hatched(column, 0, tone) { n += 1 } }
+    n
+}
+
+test "a picture has a dot for every cell" {
+    // Three lines of header, then one for each of 27 by 22 dots.
+    assert picture(27).lines().len() == 3 + 27 * 22
+}

@@ -72,7 +72,7 @@ The way out is one enum that covers both. Use `catch` to turn each error into a 
 
 Overflow, a bad index and a broken `requires` are **traps**. They look like ZIO defects, but they're much harsher:
 
-![Flowchart: a failure stops the function, runs defer and can be caught, so the program carries on. A trap skips defer, can't be caught, and ends the whole program.](diagrams/failure-or-trap.svg)
+![Flowchart: a failure stops the function, runs defer and can be caught, so the program carries on. A trap skips defer, can't be caught, and ends the whole program.](../docs/failure-or-trap.png)
 
 | | ZIO defect | Blood trap |
 |---|---|---|

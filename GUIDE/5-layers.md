@@ -88,6 +88,6 @@ If the service has many methods, end the wrapper with `..` to pass the rest thro
 
 - **Only `main` and tests can bring in the outside world.** A helper that wants the real file system has to list it in `needs`. It can't quietly provide it to itself.
 - **`main` gets default layers for free.** If `main` says `needs { std.sys.Stdio }`, it gets the real console. That works for any service with a default layer. `std.tasks.Tasks` doesn't have one, so leave it out of `main`'s `needs` and `provide` it inside. Tests get nothing unless they `provide` it.
-- **Layers aren't values.** You can't put one in a variable, return it from a function or combine two with `>>>`. You name them in `provide`, or group them with `bundle`.
+- **Layers aren't values.** You can't put one in a variable, return it from a function or combine two with `>>>`. You name them in `provide`, or group them under one name: `pub layer Fakes = { std.sys.Clock.Fixed, Greeter.Plain }`.
 
 Next: [Concurrency](6-concurrency.md). Blood's own card: `blood guide effects`. Full code: [layers.blood](examples/layers.blood), [LayersSpec.scala](../zio/src/test/scala/helloworld/guide/LayersSpec.scala).

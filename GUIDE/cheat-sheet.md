@@ -31,14 +31,14 @@
 
 ## No direct equivalent
 
-We looked for these in the 0.0.26 standard library and didn't find them.
+We looked for these in the 0.0.28 standard library and didn't find them.
 
 | ZIO | What to do in Blood |
 |---|---|
 | Effects as values | Pass a closure straight to the function that runs it. |
 | `Cause`, `catchAllDefect` | Put anything recoverable in `fails`. [Traps](4-errors.md#traps-are-not-defects) end the program. |
 | `forkDaemon` | Start the task in an outer `scope`. No task outlives its scope. |
-| `uninterruptible` | Nothing switches cancelling off. Ordinary code isn't interrupted, but sleeps, channels and network waits [can be](6-concurrency.md#cancelling-is-cooperative). |
+| `uninterruptible` | A `defer` is protected, but nothing else is. Ordinary code isn't interrupted, but sleeps, channels and network waits [can be](6-concurrency.md#cancelling-is-cooperative). |
 | `FiberRef` | An ordinary parameter, or a service with no changing state. State inside a layer is shared by every task, not copied for each one. |
 | `STM` | One `std.sync.Mutex` around all the state that changes together. |
 | `Promise` | For one waiter, a `std.sync.Channel` with room for one value. For several, a `std.sync.WaitFlag` and a `Mutex` holding the value, because a channel gives each value to only one receiver. |

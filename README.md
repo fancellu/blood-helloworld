@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/anomalyco/blood"><img alt="Written in Blood 0.0.26" src="https://img.shields.io/badge/blood-0.0.26-dc1f3a?style=flat-square&labelColor=161616"></a>
+  <a href="https://github.com/anomalyco/blood"><img alt="Written in Blood 0.0.28" src="https://img.shields.io/badge/blood-0.0.28-dc1f3a?style=flat-square&labelColor=161616"></a>
   <a href="zio/"><img alt="The same program in ZIO 2.1.28" src="https://img.shields.io/badge/zio-2.1.28-dc1f3a?style=flat-square&labelColor=161616"></a>
   <a href="GUIDE/README.md"><img alt="A guide in 9 chapters" src="https://img.shields.io/badge/guide-9%20chapters-dc1f3a?style=flat-square&labelColor=161616"></a>
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-dc1f3a?style=flat-square&labelColor=161616"></a>
@@ -19,7 +19,7 @@
 
 Me playing around with [Blood](https://blood-lang.org), coming from Scala FP. Not a real project.
 
-Set up with Blood 0.0.26 on Windows. Blood is pre-alpha, so any of this may change.
+Set up with Blood 0.0.28 on Windows. Blood is pre-alpha, so any of this may change.
 
 New to Blood but know ZIO? [Blood vs ZIO](BLOOD_VS_ZIO.md) is a quick overview, and the [guide](GUIDE/README.md) has the details.
 
@@ -44,9 +44,9 @@ blood run
 blood build --opt z --lto full -o hello.exe
 ```
 
-`blood build` is already a release build; `--dev` gives a quick unoptimized one. Sizes for the starter hello world, with 0.0.26:
+`blood build` is already a release build; `--dev` gives a quick unoptimized one. Sizes for the starter hello world, with 0.0.28:
 
-<img src="docs/size.png" width="100%" alt="Size of hello.exe by blood build options. --dev: 316 KB. No options: 110 KB. --lto full: 96 KB. --opt s: 87 KB. --opt z: 84 KB. --opt s --lto full: 73 KB. --opt z --lto full: 69 KB, 4.6 times smaller than --dev.">
+<img src="docs/size.png" width="100%" alt="Size of hello.exe by blood build options. --dev: 314 KB. No options: 110 KB. --lto full: 96 KB. --opt s: 86 KB. --opt z: 83 KB. --opt s --lto full: 72 KB. --opt z --lto full: 69 KB, 4.6 times smaller than --dev.">
 
 `--opt z` favours size over speed. For heavy computation, use `--lto full` on its own.
 
@@ -77,6 +77,7 @@ The big differences:
 ## Setup notes
 
 - Blood is in `%LOCALAPPDATA%\Programs\Blood`. To upgrade on Windows, run the [installer](https://github.com/anomalyco/blood/blob/HEAD/tools/install/install.ps1) again.
+- Both packages are pinned to one Blood version, so Blood won't run them after an upgrade until you move the pins. Run `blood toolchain use X.Y.Z` here and in `GUIDE/examples`, then `blood pkg update` in `GUIDE/examples`.
 - Clang and `lld-link` come from `scoop install llvm`.
 - The Claude Code skill in `~/.claude/skills/blood` is a copy. After upgrading, replace it with `%LOCALAPPDATA%\Programs\Blood\share\blood\skill`.
 - `blood guide list` shows the offline docs.

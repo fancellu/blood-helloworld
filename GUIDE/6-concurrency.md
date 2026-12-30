@@ -62,7 +62,7 @@ ZIO can interrupt a fiber between any two steps. Blood only *asks* a task to sto
 
 ![Timeline: a 20 ms timeout around a 300 ms sleep. ZIO.sleep and std.tasks.sleep stop at 20 ms. std.sys.Clock.sleep runs for the full 300 ms, and only then does with_timeout return.](../docs/timeout.png)
 
-**Cleanup isn't protected.** ZIO finalizers can't be interrupted. In a cancelled Blood task, `std.tasks.sleep` and channel operations inside a `defer` give up at once, so don't rely on them there.
+**Cleanup is protected, but not in the test VM.** ZIO finalizers can't be interrupted. Since 0.0.27, the same goes for a `defer` in a cancelled Blood task: `std.tasks.sleep` and channel operations in it wait as long as they need to. In [virtual time](7-testing.md#testing-time) they still give up at once, so a test can miss cleanup that works in the real program.
 
 You can see this in the types. `sleep` fails with `Cancelled`, which is why `total` lists it. In ZIO, interruption never shows up in `E`.
 

@@ -1,6 +1,6 @@
 Package {
     name: "guide"
-    version: "0.2.0"
+    version: "0.3.0"
     deps: [Dep { name: "verify", source: .Blood }]
-    toolchain: "0.0.28"
+    toolchain: "0.0.29"
 }

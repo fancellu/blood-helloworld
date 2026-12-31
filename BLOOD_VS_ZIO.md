@@ -11,7 +11,7 @@
 
 A quick overview. For the nitty-gritty, with tested code on both sides, see the [guide](GUIDE/README.md).
 
-> I asked Gemini Neon to compare the two. This is its answer, with corrections checked against Blood 0.0.28 (30 December 2026). Section 5 was added later.
+> I asked Gemini Neon to compare the two. This is its answer, with corrections checked against Blood 0.0.29 (31 December 2026). Section 5 was added later.
 
 **Blood** (`anomalyco/blood`, built by former ZIO core contributor Kit Langton at Anomaly) is essentially the `ZIO[R, E, A]` mental model extracted from the JVM and baked directly into a native, zero-GC systems language. *(Note: this refers to Anomaly's Blood at `blood-lang.org`, not the unrelated one-person research compiler `jkindrix/blood` which focuses on `perform`/`resume` algebraic effects.)*
 

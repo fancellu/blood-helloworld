@@ -1,6 +1,6 @@
 # The same program in ZIO
 
-A port of the Blood code in the [parent folder](..) to ZIO 2.1.28 and Scala 3, with the same names, the same output and the same six tests. (On Windows, `Console.printLine` ends lines with `\r\n`, where the Blood code always writes `\n`.)
+A port of the Blood code in the [parent folder](..) to ZIO 2.2.0 and Scala 3, with the same names, the same output and the same six tests. (On Windows, `Console.printLine` ends lines with `\r\n`, where the Blood code always writes `\n`.)
 
 ```sh
 cd zio

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/anomalyco/blood"><img alt="Written in Blood 0.0.30" src="https://img.shields.io/badge/blood-0.0.30-dc1f3a?style=flat-square&labelColor=161616"></a>
-  <a href="zio/"><img alt="The same program in ZIO 2.1.28" src="https://img.shields.io/badge/zio-2.1.28-dc1f3a?style=flat-square&labelColor=161616"></a>
+  <a href="zio/"><img alt="The same program in ZIO 2.2.0" src="https://img.shields.io/badge/zio-2.2.0-dc1f3a?style=flat-square&labelColor=161616"></a>
   <a href="GUIDE/README.md"><img alt="A guide in 9 chapters" src="https://img.shields.io/badge/guide-9%20chapters-dc1f3a?style=flat-square&labelColor=161616"></a>
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-dc1f3a?style=flat-square&labelColor=161616"></a>
 </p>
@@ -27,7 +27,7 @@ New to Blood but know ZIO? [Blood vs ZIO](BLOOD_VS_ZIO.md) is a quick overview, 
 
 - [greeter.blood](greeter.blood): a service with a live and a test layer, like `ZLayer`. The live layer depends on the clock, and the tests move time forward.
 - [kitty.blood](kitty.blood): draws the cat at the top of this page. `blood run blood_helloworld.kitty.main` prints it in the terminal.
-- [zio/](zio/): the same program in ZIO 2.1.28, with a side-by-side comparison.
+- [zio/](zio/): the same program in ZIO 2.2.0, with a side-by-side comparison.
 
 ## Everyday commands
 

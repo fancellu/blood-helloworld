@@ -1,9 +1,9 @@
-val zioVersion = "2.1.28"
+val zioVersion = "2.2.0"
 
 lazy val root = (project in file("."))
   .settings(
     name         := "zio-helloworld",
-    version      := "0.1.0",
+    version      := "0.3.1",
     scalaVersion := "3.10.1",
     run / fork   := true,
     libraryDependencies ++= Seq(
